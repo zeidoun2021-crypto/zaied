@@ -249,7 +249,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                 </div>
                 <button class="sbt" id="btnReg" style="background:#15803d;" onclick="ZAID.register()">🚪 دخول</button>
                 <div style="text-align:center;margin-top:15px;">
-                    <button type="button" onclick="document.getElementById('htmlAdminModal').style.display='flex'" style="background:#8b5cf6; border:2px solid #fbbf24; color:#fff; font-weight:900; padding:10px 20px; border-radius:25px; cursor:pointer; font-size:14px;">👑 دخول المشرف</button>
+                    <button type="button" onclick="document.getElementById('adminPwd').value=''; document.getElementById('htmlAdminModal').style.display='flex'" style="background:#8b5cf6; border:2px solid #fbbf24; color:#fff; font-weight:900; padding:10px 20px; border-radius:25px; cursor:pointer; font-size:14px;">👑 دخول المشرف</button>
                 </div>
             </div>
             <div style="margin-top: 15px; width: 100%;">
@@ -261,6 +261,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
     <!-- الصفحة الرئيسية (الأقسام) -->
     <div id="pageHome" class="hide">
         <div class="htitle">🌟 مرحباً <span id="un"></span> 🌟</div>
+        <div id="liveGlobalAlert" style="display:none; background:#dc2626; color:#fff; border:2px solid #fbbf24; border-radius:15px; padding:12px; margin-bottom:15px; text-align:center; font-weight:900; cursor:pointer;"></div>
         <div id="visitAlert" style="display:none; background:#fee2e2; color:#991b1b; border:2px solid #dc2626; border-radius:15px; padding:12px; margin-bottom:15px; text-align:center; font-weight:900;"></div>
         <div class="secs">
             <div class="card c-stage">
@@ -364,8 +365,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
             </div>
         </div>
     </div>
-
-    <!-- صفحة الاشتراك -->
+	    <!-- صفحة الاشتراك -->
     <div id="pageSub" class="hide"><div id="lesson"><button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div id="subContent"></div></div></div>
 
     <!-- لوحة تحكم المشرف -->
@@ -419,7 +419,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
         <div style="background:#1e293b; padding:20px; border-radius:15px; margin-top:15px; width:100%; overflow-x:auto;">
             <div id="adminUsersList" style="max-height:600px; overflow-y:auto; text-align:center; font-size:14px;"></div>
             <button onclick="ZAID.exportExcel()" style="margin-top:15px; width:100%; padding:12px; background:#22c55e; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">📊 تصدير المسجلين</button>
-            <button onclick="ZAID.checkAdminHtml()" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث</button>
+            <button onclick="ZAID.loadAdminData()" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث</button>
         </div>
     </div>
 </div>
@@ -428,9 +428,9 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
   <div style="background:#fff; padding:25px; border-radius:15px; max-width:400px; width:100%; text-align:center; border:4px solid #8b5cf6;">
     <div style="font-size:40px; margin-bottom:10px;">👑</div>
     <h2 style="color:#8b5cf6; margin-bottom:20px; font-size:22px;">دخول المشرف</h2>
-    <input type="password" id="adminPwd" class="inp" placeholder="كلمة المرور" style="text-align:center; font-size:20px;">
+    <input type="password" id="adminPwd" class="inp" placeholder="كلمة المرور" autocomplete="new-password" style="text-align:center; font-size:20px;">
     <button onclick="ZAID.checkAdminHtml()" style="width:100%; padding:14px; background:#8b5cf6; color:#fff; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; font-size:18px;">دخول</button>
-    <button onclick="document.getElementById('htmlAdminModal').style.display='none'" style="width:100%; padding:12px; background:#334155; color:#fff; border:none; border-radius:15px; cursor:pointer; font-size:16px;">إلغاء</button>
+    <button onclick="document.getElementById('adminPwd').value=''; document.getElementById('htmlAdminModal').style.display='none'" style="width:100%; padding:12px; background:#334155; color:#fff; border:none; border-radius:15px; cursor:pointer; font-size:16px;">إلغاء</button>
   </div>
 </div>
 <script>
@@ -516,7 +516,9 @@ ZAID.logout = function() {
 
 // ================== دخول المشرف ==================
 ZAID.checkAdminHtml = function() {
-    var pwd = document.getElementById('adminPwd').value.trim();
+    var pwdEl = document.getElementById('adminPwd');
+    var pwd = pwdEl.value.trim();
+    pwdEl.value = ''; // مسح كلمة السر فوراً بعد المحاولة
     if(pwd === ZAID.ADMIN) {
         ZAID.admin = true;
         document.getElementById('htmlAdminModal').style.display = 'none';
@@ -598,7 +600,6 @@ ZAID.register = function() {
   }).catch(function(err){
     btn.disabled = false; btn.textContent = '🚪 دخول';
     
-    // رسالة خطأ تفصيلية لمساعدة المستخدم في معرفة السبب الحقيقي
     let errorMsg = err.message;
     if (err.code === 'permission-denied') {
         errorMsg = 'تم رفض الإذن. يرجى التأكد من تفعيل قاعدة بيانات Firebase (Firestore) والسماح بالقراءة والكتابة.';
@@ -677,15 +678,21 @@ ZAID.loadAdminData = function() {
     
     db.collection("users").onSnapshot(function(qs) {
       var html = '<h3 style="color:#fbbf24; margin:15px 0; text-align:center;">👥 المستخدمون المسجلون ('+qs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
-                 '<th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">المهنة</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">المدينة</th><th style="padding:8px; border:1px solid #475569;">التصنيف</th><th style="padding:8px; border:1px solid #475569;">الاشتراك</th><th style="padding:8px; border:1px solid #475569;">إجراء</th></tr>';
+                 '<th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">المهنة</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">المدينة</th><th style="padding:8px; border:1px solid #475569;">التصنيف</th><th style="padding:8px; border:1px solid #475569;">الاشتراك</th><th style="padding:8px; border:1px solid #475569;">إجراء / إشعار</th></tr>';
       if(qs.empty) html += '<tr><td colspan="9" style="padding:10px;">لا يوجد مسجلون بعد.</td></tr>';
       qs.forEach(function(doc) { 
           var u = doc.data(); 
           var subStatus = u.isSub ? '✅ مشترك' : '❌ غير مشترك';
           var subColor = u.isSub ? '#22c55e' : '#dc2626';
           var actionBtn = u.isSub ? '—' : `<button onclick="ZAID.activateSubscription('${doc.id}')" style="background:#fbbf24; color:#1e293b; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold;">تفعيل</button>`;
+          var cleanPhone = (u.phone || '').replace(/\D/g, '');
+          var liveLink = 'https://www.youtube.com/live/ZAEbEKp7Kc';
+          var waMsg = 'مرحباً ' + (u.name || '') + '، لدينا بث مباشر / محاضرة مجدولة على منصة زايد. رابط الحضور والاستعداد: ' + liveLink;
+          var emailSubject = 'محاضرة مباشرة - منصة زايد';
+          var emailBody = 'مرحباً ' + (u.name || '') + '،\nلدينا بث مباشر / محاضرة مجدولة على منصة زايد.\nرابط الحضور والاستعداد: ' + liveLink;
+          var contactBtns = `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" style="background:#22c55e; color:#fff; padding:4px 8px; border-radius:5px; text-decoration:none; margin-left:3px; font-size:11px; display:inline-block;">واتساب</a> <a href="mailto:${u.email||''}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}" style="background:#3b82f6; color:#fff; padding:4px 8px; border-radius:5px; text-decoration:none; font-size:11px; display:inline-block;">إيميل</a>`;
           
-          html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(u.name||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.email||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.prof||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.city||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.cat||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:'+subColor+'">'+subStatus+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+'</td></tr>'; 
+          html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(u.name||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.email||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.prof||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.city||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.cat||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:'+subColor+'">'+subStatus+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+' '+contactBtns+'</td></tr>'; 
       });
       html += '</table></div>'; 
       
@@ -1321,7 +1328,7 @@ ZAID.openDict = function() {
     ZAID.showPage('pageLesson');
     document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">📖 المنجد الرباعي</div><p style="text-align:center;padding:20px;">قيد الإعداد.</p>`;
 };
-// ================== تشغيل البث المباشر (YouTube Live) مع إصلاح خطأ 153 ==================
+// ================== تشغيل البث المباشر (YouTube Live) ==================
 ZAID.openLive = function() {
     ZAID.showPage('pageLive');
     var adminControls = document.getElementById('adminLiveControls');
@@ -1335,8 +1342,7 @@ ZAID.openLive = function() {
 ZAID.getYouTubeEmbedUrl = function(url) {
     if (!url) return '';
     url = url.trim();
-    // دعم رابط قناة يوتيوب المباشر: https://www.youtube.com/channel/CHANNEL_ID/live
-    // تم تحديثه لصيغة embed/live?channel= لحل خطأ 153
+    // دعم رابط قناة يوتيوب المباشر
     var channelLiveMatch = url.match(/youtube\.com\/channel\/([a-zA-Z0-9_-]+)\/live/i);
     if (channelLiveMatch) {
         return 'https://www.youtube.com/embed/live?channel=' + channelLiveMatch[1] + '&autoplay=1';
@@ -1356,6 +1362,7 @@ ZAID.getYouTubeEmbedUrl = function(url) {
     }
     return url;
 };
+
 ZAID.renderLivePlayer = function(embedUrl, originalUrl) {
     var watchLink = originalUrl || embedUrl;
     if (window.location.protocol === 'file:') {
@@ -1482,6 +1489,21 @@ ZAID.playRecordedLive = function(embedUrl, originalUrl) {
     ZAID.renderLivePlayer(embedUrl, originalUrl || embedUrl);
     container.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
+
+// ================== الإشعار العام داخل الصفحة الرئيسية عند وجود بث مباشر ==================
+if (window.db) {
+    db.collection("settings").doc("live").onSnapshot(function(doc){
+        var alertBox = document.getElementById("liveGlobalAlert");
+        if(doc.exists && doc.data().active && alertBox){
+            alertBox.style.display = 'block';
+            alertBox.innerHTML = '🔴 يوجد بث مباشر / محاضرة مجدولة الآن — اضغط هنا للدخول إلى قاعة البث';
+            alertBox.onclick = function(){ ZAID.openLive(); };
+        } else if (alertBox) {
+            alertBox.style.display = 'none';
+            alertBox.innerHTML = '';
+        }
+    });
+}
 </script>
 </body>
 </html>
