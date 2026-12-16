@@ -1356,23 +1356,17 @@ ZAID.getYouTubeEmbedUrl = function(url) {
     }
     return url;
 };
-
 ZAID.renderLivePlayer = function(embedUrl, originalUrl) {
+    var watchLink = originalUrl || embedUrl;
+    if (window.location.protocol === 'file:') {
+        ZAID.toast('✅ تم فتح البث المباشر على يوتيوب', 'success');
+        window.open(watchLink, '_blank');
+        return;
+    }
     var container = document.getElementById('jitsiContainer');
     var waiting = document.getElementById('liveWaitingMsg');
     if (!container) return;
-    var watchLink = originalUrl || embedUrl;
-    container.innerHTML = `
-        <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#000;">
-            <div style="background:#1e293b; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; flex-shrink:0;">
-                <span style="color:#fbbf24; font-size:13px; font-weight:900;">🔴 البث المباشر قيد التشغيل</span>
-                <a href="${watchLink}" target="_blank" rel="noopener noreferrer" style="background:#dc2626; color:#fff; padding:4px 12px; border-radius:15px; text-decoration:none; font-size:12px; font-weight:bold;">↗ فتح مباشرة على يوتيوب</a>
-            </div>
-            <div style="flex:1; width:100%; min-height:0;">
-                <iframe src="${embedUrl}" style="width:100%; height:100%; border:none;" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            </div>
-        </div>
-    `;
+    container.innerHTML = `<iframe src="${embedUrl}" style="width:100%; height:100%; border:none;" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     container.style.display = 'block';
     if (waiting) waiting.style.display = 'none';
 };
