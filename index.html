@@ -8,7 +8,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<!-- تم إزالة مكتبة Firebase Storage وإضافة Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -160,6 +159,13 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 .result-box-tech h3{margin-bottom:15px;color:#facc15;}
 .score-tech{font-size:48px;font-weight:900;color:#22c55e;text-align:center;margin:15px 0;}
 .advice-tech{background:rgba(255,255,255,0.1);padding:15px;border-radius:15px;margin:15px 0;line-height:1.7;text-align:right;}
+.arabic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top:20px; }
+.arabic-card { background: #1e293b; border-radius: 15px; padding: 15px; border-right: 4px solid #fbbf24; text-align:center; }
+.arabic-card h3 { color: #fbbf24; margin-bottom: 10px; }
+.arabic-card p { color: #cbd5e1; font-size: 14px; margin-bottom: 10px; }
+.arabic-btn { background: #3b82f6; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-family:Cairo; }
+.letter-card-app { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 15px; border-right: 4px solid #f39c12; text-align:center; cursor:pointer; }
+.big-letter-app { font-size: 2.5rem; font-weight: bold; color: #f9d423; text-align: center; margin-bottom:5px;}
 @media print{ body{ display:none !important; } }
 </style>
 </head>
@@ -175,6 +181,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 </div>
 
 <div id="main">
+    <!-- صفحة الترحيب والتسجيل -->
     <div id="pageWelcome">
         <div class="welcome-right">
             <div class="logo">
@@ -250,7 +257,9 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
             </div>
         </div>
     </div>
-	    <div id="pageHome" class="hide">
+	
+    <!-- الصفحة الرئيسية (الأقسام) -->
+    <div id="pageHome" class="hide">
         <div class="htitle">🌟 مرحباً <span id="un"></span> 🌟</div>
         <div id="visitAlert" style="display:none; background:#fee2e2; color:#991b1b; border:2px solid #dc2626; border-radius:15px; padding:12px; margin-bottom:15px; text-align:center; font-weight:900;"></div>
         <div class="secs">
@@ -279,7 +288,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
             <div class="card c-res">
                 <div class="ci">🔬</div><div class="ct">البحث العلمي والمحاضرات</div>
                 <ul>
-                    <li onclick="ZAID.openCat('lectures')">🎤 المحاضرات والندوات</li>
+                    <li onclick="ZAID.openCat('lectures')">🎤 المحاضرات والورشات</li>
                     <li onclick="ZAID.openCat('books')">📚 الكتب والمراجع</li>
                 </ul>
             </div>
@@ -304,175 +313,128 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                 </ul>
             </div>
             <div class="card c-live">
-                <div class="ci">🔴</div><div class="ct">البث المباشر والتسجيل</div>
+                <div class="ci">🔴</div><div class="ct">البث المباشر</div>
                 <ul>
-                    <li onclick="ZAID.openLive()">🎥 البث المباشر والتسجيل عن بعد</li>
+                    <li onclick="ZAID.openLive()">🎥 قاعة البث المباشر</li>
                 </ul>
             </div>
         </div>
         <div style="text-align:center; margin-top:20px; width:100%;">
-            <button onclick="ZAID.logout()" style="background:#dc2626; color:white; padding:12px 30px; border-radius:25px; border:2px solid #fbbf24; font-family:Cairo; font-weight:900; font-size:16px; cursor:pointer; box-shadow:0 4px 10px rgba(220,38,38,0.4);">🔑 العودة لصفحة التسجيل</button>
+            <button onclick="ZAID.showPage('pageWelcome')" style="background:#3b82f6; color:white; padding:12px 30px; border-radius:25px; border:2px solid #fbbf24; font-family:Cairo; font-weight:900; font-size:16px; cursor:pointer; box-shadow:0 4px 10px rgba(59,130,246,0.4);">🔑 العودة لصفحة التسجيل</button>
         </div>
     </div>
 	
+    <!-- حاويات العرض -->
     <div id="pageLesson" class="hide"><div id="lesson"><div id="lc"></div></div></div>
     <div id="pageGames" class="hide"><div id="lesson"><button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div id="lcGames"></div></div></div>
     
-    <!-- صفحة البث المباشر والتسجيل (مدمجة) -->
+    <!-- قسم البث المباشر المدمج بيوتيوب -->
     <div id="pageLive" class="hide">
         <div id="lesson">
             <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-            <div class="htitle" style="margin-bottom:15px;">🎥 البث المباشر والتسجيل عن بعد</div>
+            <div class="htitle" style="margin-bottom:15px;">🎥 قاعة البث المباشر</div>
             
-            <div class="tabs-app">
-                <button id="tabLiveStream" onclick="ZAID.switchLiveTab('stream')" style="background:linear-gradient(135deg,#0e7490,#155e75); color:white; border:none; padding:12px 25px; border-radius:40px; font-weight:bold; cursor:pointer; flex:1; max-width:300px;">🎥 بث مباشر (لقاءات)</button>
-                <button id="tabLocalRecord" onclick="ZAID.switchLiveTab('record')" style="background:rgba(255,255,255,0.15); color:white; border:none; padding:12px 25px; border-radius:40px; font-weight:bold; cursor:pointer; flex:1; max-width:300px;">📹 تسجيل محلي (كاميرا)</button>
+            <!-- لوحة تحكم المشرف للبث -->
+            <div id="adminLiveControls" style="display:none; background:#1e293b; padding:15px; border-radius:15px; margin-bottom:15px; border:2px solid #fbbf24;">
+                <h3 style="color:#fbbf24; margin-bottom:10px; font-size:18px;">👨‍🏫 إدارة البث (للمشرف فقط)</h3>
+                <p style="color:#cbd5e1; font-size:14px; margin-bottom:10px;">قم بفتح بث يوتيوب (YouTube Live) من استوديو يوتيوب، ثم الصق رابط المشاهدة هنا.</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="text" id="ytLiveUrl" placeholder="https://www.youtube.com/watch?v=..." style="flex:1; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:14px;">
+                    <button onclick="ZAID.startLiveRoom()" style="background:#22c55e; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">▶️ بدء البث</button>
+                    <button onclick="ZAID.closeLiveRoom()" style="background:#dc2626; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">⏹️ إغلاق البث</button>
+                </div>
+                <p style="color:#94a3b8; font-size:12px; margin-top:10px;">💡 سيتم حفظ البث تلقائياً في قناتك على يوتيوب بعد انتهائه (كأرشيف للطلاب).</p>
             </div>
 
-            <!-- قسم البث المباشر -->
-            <div id="liveStreamPanel" style="display:block;">
-                <div id="liveSetupPanel" style="background:#1e293b; padding:15px; border-radius:15px; margin-bottom:15px; border:2px solid #fbbf24;">
-                    <h3 style="color:#fbbf24; margin-bottom:10px;">👨‍🏫 للمشرف / المعلم: بدء غرفة بث جديدة</h3>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                        <button onclick="ZAID.startLiveRoom()" style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; flex:1;">▶️ بدء غرفة بث جديدة</button>
-                        <button onclick="ZAID.closeLiveRoom()" style="background:#dc2626; color:white; padding:12px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; flex:1;">⏹️ إنهاء البث وإغلاق الكاميرا</button>
-                    </div>
-                    
-                    <div id="liveLinkBox" style="display:none; margin-top:15px;">
-                        <label style="color:#cbd5e1; font-weight:bold; font-size:14px;">🔗 رابط الدعوة (انسخه وأرسله للمتابعين):</label>
-                        <div style="display:flex; gap:10px; margin-top:5px;">
-                            <input type="text" id="liveShareLink" readonly style="flex:1; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-family:monospace; font-size:12px;">
-                            <button onclick="ZAID.copyLiveLink()" style="background:#3b82f6; color:white; padding:10px 15px; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">📋 نسخ</button>
-                        </div>
-                        <p style="color:#94a3b8; font-size:12px; margin-top:5px;">💡 عند فتح هذا الرابط من قبل المتابعين، سيدخلون مباشرة إلى الغرفة.</p>
-                    </div>
-
-                    <div id="liveRecordPanel" style="display:none; margin-top:15px; padding-top:15px; border-top:1px solid #475569;">
-                        <h4 style="color:#fbbf24; margin-bottom:8px;">📹 تسجيل البث (للمشرف فقط)</h4>
-                        <p style="color:#94a3b8; font-size:12px; margin-bottom:8px;">اضغط "بدء التسجيل" واختر "مشاركة التبويب" مع تفعيل "مشاركة الصوت" لتسجيل البث.</p>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button id="startLiveRecordBtn" onclick="ZAID.startLiveRecording()" style="background:#ef4444; color:white; padding:10px 15px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; flex:1;">🔴 بدء تسجيل البث</button>
-                            <button id="stopLiveRecordBtn" onclick="ZAID.stopLiveRecording()" disabled style="background:#334155; color:white; padding:10px 15px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; flex:1;">⏹️ إيقاف التسجيل</button>
-                            <button id="downloadLiveRecordBtn" onclick="ZAID.downloadLiveRecording()" disabled style="background:#22c55e; color:white; padding:10px 15px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; flex:1;">💾 تحميل التسجيل</button>
-                        </div>
-                        <div id="liveRecordStatus" style="margin-top:10px; color:#fbbf24; font-weight:bold; font-size:14px; text-align:center;">⏳ جاهز للتسجيل</div>
-                    </div>
-                </div>
-
-                <div id="jitsiContainer"></div>
-                
-                <div id="liveWaitingMsg" style="text-align:center; padding:50px 20px; background:#0f172a; border-radius:15px; border:2px dashed #475569;">
-                    <div style="font-size:60px; margin-bottom:15px;">📡</div>
-                    <h3 style="color:#cbd5e1;">لم يتم بدء أي بث حالياً.</h3>
-                    <p style="color:#94a3b8; font-size:14px; margin-top:10px;">إذا كان لديك رابط دعوة، يرجى فتحه مباشرة، أو الصق الرابط في شريط العنوان في المتصفح.</p>
-                </div>
+            <!-- شاشة العرض -->
+            <div id="jitsiContainer" style="width:100%; height:500px; border-radius:15px; overflow:hidden; background:#000; border:3px solid #334155; display:none;"></div>
+            
+            <div id="liveWaitingMsg" style="text-align:center; padding:50px 20px; background:#0f172a; border-radius:15px; border:2px dashed #475569;">
+                <div style="font-size:60px; margin-bottom:15px;">📡</div>
+                <h3 style="color:#cbd5e1; font-size:22px;">لا يوجد بث مباشر حالياً</h3>
+                <p style="color:#94a3b8; font-size:16px; margin-top:10px;">انتظر حتى يقوم المعلم ببدء البث.</p>
             </div>
 
-            <div id="localRecordPanel" style="display:none; background:#1e293b; padding:20px; border-radius:15px; border:2px solid #3b82f6;">
-                <h3 style="color:#3b82f6; margin-bottom:15px; text-align:center;">📹 تسجيل فيديو محلي (كاميرا)</h3>
-                <video id="videoPreview" autoplay muted style="display:none; width:100%; border-radius:15px; margin:10px 0; background:#000; border:2px solid #334155;"></video>
-                <video id="recordedVideo" controls style="display:none; width:100%; border-radius:15px; margin:10px 0; background:#000; border:2px solid #334155;"></video>
-                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:15px;">
-                    <button id="startCameraBtn" onclick="ZAID.startCamera()" style="background:#3b82f6; color:white; padding:12px 20px; border:none; border-radius:25px; cursor:pointer; font-weight:bold; font-family:Cairo;">📷 تشغيل الكاميرا</button>
-                    <button id="stopCameraBtn" onclick="ZAID.stopCamera()" disabled style="background:#dc2626; color:white; padding:12px 20px; border:none; border-radius:25px; cursor:pointer; font-weight:bold; font-family:Cairo;">🔴 إغلاق الكاميرا</button>
-                    <button id="startRecordBtn" onclick="ZAID.startRecording()" disabled style="background:#ef4444; color:white; padding:12px 20px; border:none; border-radius:25px; cursor:pointer; font-weight:bold; font-family:Cairo;">🔴 بدء التسجيل</button>
-                    <button id="stopRecordBtn" onclick="ZAID.stopRecording()" disabled style="background:#334155; color:white; padding:12px 20px; border:none; border-radius:25px; cursor:pointer; font-weight:bold; font-family:Cairo;">⏹️ إيقاف التسجيل</button>
-                    <button id="downloadVideoBtn" onclick="ZAID.downloadVideo()" disabled style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:25px; cursor:pointer; font-weight:bold; font-family:Cairo;">💾 تحميل الفيديو</button>
+            <!-- أرشيف الحصص السابقة (يُدار عبر رفع الفيديو) -->
+            <div style="margin-top:30px;">
+                <h3 style="color:#fbbf24; font-size:20px; margin-bottom:15px;">📺 تسجيلات الحصص السابقة</h3>
+                <div id="recordedSessions" class="sel">
+                    <p style="color:#cbd5e1; font-size:16px;">لم يتم إضافة تسجيلات بعد.</p>
                 </div>
-                <div id="videoStatus" style="margin-top:15px; padding:12px; border-radius:10px; background:#0f172a; color:#fbbf24; font-weight:bold; font-size:15px; text-align:center;">⏳ جاهز - اضغط "تشغيل الكاميرا" أولاً</div>
             </div>
         </div>
     </div>
-	    <div id="pageSub" class="hide">
-        <div id="lesson">
-            <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-            <div id="subContent"></div>
-        </div>
-    </div>
 
-    <!-- لوحة تحكم المشرف (تشمل رفع الملفات) -->
+    <!-- صفحة الاشتراك -->
+    <div id="pageSub" class="hide"><div id="lesson"><button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div id="subContent"></div></div></div>
+
+    <!-- لوحة تحكم المشرف -->
     <div id="pageAdmin" class="hide" style="width:100%; max-width:1200px; margin:0 auto;">
         <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
         <div class="htitle">👑 لوحة تحكم المشرف</div>
         
-        <!-- قسم رفع الملفات (كتب / محاضرات / مراحل) -->
         <div style="background:#0f172a; border-radius:15px; padding:20px; margin:15px 0; border:2px dashed #fbbf24;">
-            <h3 style="color:#fbbf24; text-align:center; margin-bottom:15px;">📤 رفع محتوى جديد (ملف أو رابط)</h3>
-            
+            <h3 style="color:#fbbf24; text-align:center; margin-bottom:15px;">📤 رفع محتوى جديد</h3>
             <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
                 <select id="uploadSection" class="inp" style="flex:1; min-width:150px;">
-                    <option value="primary">🎒 المرحلة الابتدائية</option>
-                    <option value="middle">📘 المرحلة الإعدادية</option>
-                    <option value="high">🎓 المرحلة الثانوية</option>
-                    <option value="university">🏛️ المرحلة الجامعية</option>
-                    <option value="lectures">🎤 المحاضرات والندوات</option>
-                    <option value="books">📚 الكتب والمراجع</option>
-                    <option value="arabic">🌙 اللغة العربية</option>
+                    <option value="primary">🎒 الابتدائي</option>
+                    <option value="middle">📘 الإعدادي</option>
+                    <option value="high">🎓 الثانوي</option>
+                    <option value="university">🏛️ الجامعي</option>
+                    <option value="lectures">🎤 المحاضرات والورشات</option>
+                    <option value="books">📚 الكتب</option>
+                    <option value="arabic">🌙 العربية</option>
+                    <option value="recorded_live">📺 تسجيلات البث المباشر</option>
                 </select>
-                <select id="uploadType" class="inp" style="flex:1; min-width:150px;">
-                    <option value="file">📁 ملف (PDF, Word, فيديو, صوت)</option>
-                    <option value="url">🔗 رابط خارجي (يوتيوب, فيسبوك, إلخ)</option>
+                
+                <select id="uploadSubFolder" class="inp" style="flex:1; min-width:150px;">
+                    <option value="محتوى عام">📁 محتوى عام</option>
+                    <optgroup label="المرحلة الابتدائية">
+                        <option value="السنة الثالثة">📗 السنة الثالثة</option>
+                        <option value="السنة الرابعة">📘 السنة الرابعة</option>
+                        <option value="السنة الخامسة">📙 السنة الخامسة</option>
+                        <option value="السنة السادسة">📕 السنة السادسة</option>
+                    </optgroup>
+                    <optgroup label="اللغة العربية">
+                        <option value="A1">A1 مبتدئ</option>
+                        <option value="A2">A2 أساسي</option>
+                        <option value="B1">B1 متوسط</option>
+                        <option value="B2">B2 متوسط عالي</option>
+                        <option value="C1">C1 متقدم</option>
+                        <option value="C2">C2 إتقان</option>
+                    </optgroup>
                 </select>
-            </div>
-            
-            <!-- التعديل: حقل المجلد الجديد -->
-            <input type="text" id="uploadSubFolder" class="inp" placeholder="اسم المجلد / القسم الفرعي (مثال: السنة الخامسة، الوحدة الأولى...)" style="width:100%; margin-bottom:10px; border-color:#fbbf24;">
 
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" id="uploadTitle" class="inp" placeholder="عنوان المحتوى *" style="flex:2; min-width:200px;">
-                <input type="text" id="uploadDesc" class="inp" placeholder="وصف مختصر" style="flex:2; min-width:200px;">
+                <select id="uploadType" class="inp" style="flex:1; min-width:150px;">
+                    <option value="file">📁 ملف</option>
+                    <option value="url">🔗 رابط خارجي</option>
+                </select>
             </div>
-            
-            <div id="uploadFileBox" style="margin-top:10px;">
-                <input type="file" id="uploadFile" class="inp" style="width:100%; padding:8px; background:#1e293b; color:#fff;">
-            </div>
-            
-            <div id="uploadUrlBox" style="display:none; margin-top:10px;">
-                <input type="url" id="uploadUrl" class="inp" placeholder="https://example.com/video" style="width:100%; padding:8px; background:#1e293b; color:#fff;">
-            </div>
-            
-            <button onclick="ZAID.uploadContent()" style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; width:100%; margin-top:15px;">🚀 رفع المحتوى</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;"><input type="text" id="uploadTitle" class="inp" placeholder="عنوان المحتوى *" style="flex:2; min-width:200px;"><input type="text" id="uploadDesc" class="inp" placeholder="وصف مختصر" style="flex:2; min-width:200px;"></div>
+            <div id="uploadFileBox" style="margin-top:10px;"><input type="file" id="uploadFile" class="inp" style="width:100%; padding:8px; background:#1e293b; color:#fff;"></div>
+            <div id="uploadUrlBox" style="display:none; margin-top:10px;"><input type="url" id="uploadUrl" class="inp" placeholder="https://..." style="width:100%; padding:8px; background:#1e293b; color:#fff;"></div>
+            <button onclick="ZAID.uploadContent()" style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; width:100%; margin-top:15px; font-size:16px;">🚀 رفع</button>
             <div id="uploadStatus" style="margin-top:10px; color:#cbd5e1; font-size:14px; text-align:center;"></div>
         </div>
-
         <div style="background:#1e293b; padding:20px; border-radius:15px; margin-top:15px; width:100%; overflow-x:auto;">
             <div id="adminUsersList" style="max-height:600px; overflow-y:auto; text-align:center; font-size:14px;"></div>
-            <button onclick="ZAID.exportExcel()" style="margin-top:15px; width:100%; padding:12px; background:#22c55e; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">📊 تصدير المسجلين إلى Excel</button>
-            <button onclick="ZAID.checkAdminHtml()" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث البيانات</button>
+            <button onclick="ZAID.exportExcel()" style="margin-top:15px; width:100%; padding:12px; background:#22c55e; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">📊 تصدير المسجلين</button>
+            <button onclick="ZAID.checkAdminHtml()" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث</button>
         </div>
     </div>
 </div>
 
-<!-- نافذة دخول المشرف (باستخدام كلمة المرور البسيطة 012345) -->
 <div id="htmlAdminModal">
   <div style="background:#fff; padding:25px; border-radius:15px; max-width:400px; width:100%; text-align:center; border:4px solid #8b5cf6;">
     <div style="font-size:40px; margin-bottom:10px;">👑</div>
-    <h2 style="color:#8b5cf6; margin-bottom:20px;">دخول المشرف</h2>
-    <input type="password" id="adminPwd" class="inp" placeholder="كلمة المرور" style="text-align:center; font-size:20px;" autocomplete="new-password">
-    <button onclick="ZAID.checkAdminHtml()" style="width:100%; padding:14px; background:#8b5cf6; color:#fff; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; font-size:16px;">دخول</button>
+    <h2 style="color:#8b5cf6; margin-bottom:20px; font-size:22px;">دخول المشرف</h2>
+    <input type="password" id="adminPwd" class="inp" placeholder="كلمة المرور" style="text-align:center; font-size:20px;">
+    <button onclick="ZAID.checkAdminHtml()" style="width:100%; padding:14px; background:#8b5cf6; color:#fff; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; font-size:18px;">دخول</button>
     <button onclick="document.getElementById('htmlAdminModal').style.display='none'" style="width:100%; padding:12px; background:#334155; color:#fff; border:none; border-radius:15px; cursor:pointer; font-size:16px;">إلغاء</button>
   </div>
 </div>
 <script>
 window.ZAID = window.ZAID || {};
-
-// ================== نظام التحديث التلقائي (مسح الكاش والبيانات القديمة) ==================
-const CURRENT_APP_VERSION = "3.0.0"; // ⚠️ هام: قم بتغيير هذا الرقم (إلى 3.0.1 مثلاً) في كل مرة تقوم فيها برفع تحديث جديد للمنصة.
-const savedVersion = localStorage.getItem('zaid_app_version');
-
-if (savedVersion !== CURRENT_APP_VERSION) {
-    console.log("🔄 تم اكتشاف إصدار جديد. جاري مسح البيانات القديمة...");
-    localStorage.removeItem('zaid_current_user');
-    localStorage.removeItem('arabic_progress');
-    Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('zaid_visits_')) {
-            localStorage.removeItem(key);
-        }
-    });
-    localStorage.setItem('zaid_app_version', CURRENT_APP_VERSION);
-    window.location.reload(true); 
-}
-
 ZAID.ADMIN = '012345';
 ZAID.selectedCat = 'طفل';
 ZAID.user = null;
@@ -492,7 +454,6 @@ try {
     firebase.initializeApp(firebaseConfig); 
     window.db = firebase.firestore(); 
     window.auth = firebase.auth(); 
-    // تم إزالة firebase.storage() لأننا سنستخدم Supabase
 } catch(e) { 
     console.log("Firebase init error", e); 
 }
@@ -567,7 +528,8 @@ ZAID.checkAdminHtml = function() {
         alert('❌ كلمة المرور خاطئة');
     }
 };
-// ================== التسجيل (مُصحح: يبحث عن الإيميل أولاً + إعادة محاولة + حفظ محلي) ==================
+
+// ================== التسجيل (مُحصّن ضد الأخطاء) ==================
 ZAID.register = function() {
   var n = document.getElementById('fn').value.trim();
   var p = document.getElementById('fp').value.trim();
@@ -578,96 +540,86 @@ ZAID.register = function() {
   var ci = document.getElementById('fci').value.trim();
   
   if(!n || !p || !s || !e || !h || !c || !ci) {
-      alert('❌ يجب ملء جميع الحقول الإجبارية (الاسم، المهنة، الاختصاص، البريد، الهاتف، البلد، المدينة)');
+      alert('❌ يجب ملء جميع الحقول الإجبارية');
       return;
   }
+
   if(n.split(/\s+/).length < 2) { 
       alert('❌ يرجى كتابة الاسم واللقب (كلمتين على الأقل)'); 
       return; 
   }
+  
   var cleanPhone = h.replace(/\D/g, ''); 
   if(cleanPhone.length < 8) { 
-      alert('❌ يرجى إدخال رقم واتساب صحيح (8 أرقام على الأقل)'); 
+      alert('❌ يرجى إدخال رقم واتساب صحيح'); 
       return; 
   }
   h = cleanPhone; 
 
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if(!emailPattern.test(e)) {
-      alert('❌ يرجى إدخال بريد إلكتروني صحيح (مثال: name@domain.com)');
+      alert('❌ يرجى إدخال بريد إلكتروني صحيح');
       return;
   }
   
   var btn = document.getElementById('btnReg');
-  btn.disabled = true; btn.textContent = '⏳ جاري التحقق...';
+  btn.disabled = true; btn.textContent = '⏳ جاري التسجيل...';
   
-  // ✅ تفعيل الحفظ المحلي (إذا انقطع الإنترنت، سيتم حفظ البيانات وإرسالها عند العودة)
-  db.enablePersistence().catch(function(err) {
-      if (err.code == 'failed-precondition') { console.log('Persistence failed: multiple tabs open'); } 
-      else if (err.code == 'unimplemented') { console.log('Persistence failed: browser not supported'); }
-  });
+  var userId = 'u' + Date.now() + Math.floor(Math.random()*1000);
+  
+  var newUser = {
+    uid: userId,
+    name: n, prof: p, spec: s, email: e, phone: h, country: c, city: ci,
+    cat: ZAID.selectedCat,
+    date: new Date().toISOString(),
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    isSub: false,
+    subExpiry: 0
+  };
+  
+  db.collection("users").doc(userId).set(newUser).then(function() {
+    newUser._id = userId;
+    
+    try {
+        var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec';
+        fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newUser) }).catch(()=>{});
+    } catch(err) {}
 
-  // 1. البحث أولاً عن المستخدم بالبريد الإلكتروني
-  db.collection("users").where("email", "==", e).get().then(function(querySnapshot) {
-      if (!querySnapshot.empty) {
-          // المستخدم موجود بالفعل
-          var existingUser = querySnapshot.docs[0].data();
-          existingUser._id = querySnapshot.docs[0].id;
-          
-          ZAID.user = existingUser;
-          localStorage.setItem('zaid_current_user', JSON.stringify(existingUser));
-          document.getElementById('un').textContent = existingUser.name;
-          
-          btn.disabled = false; btn.textContent = '🚪 دخول';
-          ZAID.showPage('pageHome');
-          ZAID.toast('✅ مرحباً بعودتك! تم تسجيل الدخول بنجاح', 'success');
-          
-      } else {
-          // المستخدم غير موجود (جديد)، نقوم بإنشاء حساب جديد
-          var userId = 'u' + Date.now() + Math.floor(Math.random()*1000);
-          var newUser = {
-            uid: userId, name: n, prof: p, spec: s, email: e, phone: h, country: c, city: ci,
-            cat: ZAID.selectedCat, date: new Date().toISOString(),
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(), isSub: false, subExpiry: 0
-          };
-          
-          function attemptSave(attempt) {
-              db.collection("users").doc(userId).set(newUser).then(function() {
-                newUser._id = userId;
-                var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec';
-                fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newUser) }).catch(()=>{});
+    ZAID.user = newUser;
+    localStorage.setItem('zaid_current_user', JSON.stringify(newUser));
+    document.getElementById('un').textContent = n;
+    btn.disabled = false; btn.textContent = '🚪 دخول';
+    
+    ['fn','fp','fs','fe','fh','fci'].forEach(id => document.getElementById(id).value = '');
+    
+    ZAID.showPage('pageHome');
+    ZAID.toast('✅ تم التسجيل بنجاح! مرحباً بك في منصة زايد', 'success');
+    
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = '🚪 دخول';
+    
+    // رسالة خطأ تفصيلية لمساعدة المستخدم في معرفة السبب الحقيقي
+    let errorMsg = err.message;
+    if (err.code === 'permission-denied') {
+        errorMsg = 'تم رفض الإذن. يرجى التأكد من تفعيل قاعدة بيانات Firebase (Firestore) والسماح بالقراءة والكتابة.';
+    } else if (err.code === 'unavailable' || window.location.protocol === 'file:') {
+        errorMsg = 'فشل الاتصال بالخادم. إذا كنت تفتح الملف مباشرة من جهازك (file://)، يرجى وضعه على استضافة (مثل Netlify أو Live Server) لكي يعمل التسجيل.';
+    }
 
-                ZAID.user = newUser;
-                localStorage.setItem('zaid_current_user', JSON.stringify(newUser));
-                document.getElementById('un').textContent = n;
-                btn.disabled = false; btn.textContent = '🚪 دخول';
-                ['fn','fp','fs','fe','fh','fci'].forEach(id => document.getElementById(id).value = '');
-                ZAID.showPage('pageHome');
-                ZAID.toast('✅ تم التسجيل بنجاح! مرحباً بك', 'success');
-              }).catch(function(err) {
-                console.error('محاولة ' + attempt + ' فشلت:', err);
-                if (attempt < 3) {
-                    setTimeout(function() { attemptSave(attempt + 1); }, 1000);
-                } else {
-                    btn.disabled = false; btn.textContent = '🚪 دخول';
-                    alert('❌ فشل الاتصال بالخادم. يرجى التحقق من الإنترنت والمحاولة مرة أخرى.');
-                }
-              });
-          }
-          attemptSave(1);
-      }
-  }).catch(function(error) {
-      btn.disabled = false; btn.textContent = '🚪 دخول';
-      alert('❌ خطأ في الاتصال: ' + error.message);
+    let errorDiv = document.createElement('div');
+    errorDiv.style.cssText = 'background:#fee2e2; color:#991b1b; border:2px solid #dc2626; padding:10px; border-radius:10px; margin-top:10px; font-weight:bold; text-align:center; font-size:14px;';
+    errorDiv.innerHTML = '❌ فشل التسجيل: ' + errorMsg;
+    let form = document.getElementById('gw');
+    if(form) form.appendChild(errorDiv);
   });
 };
 
-// ================== نظام الزيارات (3 زيارات مجانية) ==================
 ZAID.checkVisitLimit = function() {
     if (!ZAID.user || ZAID.admin) return;
     var userKey = 'zaid_visits_' + (ZAID.user.email || ZAID.user._id);
     var visits = parseInt(localStorage.getItem(userKey) || '0');
     if (ZAID.isSubscribed && ZAID.isSubscribed()) return;
+    
     if (visits >= 3) {
         var alertDiv = document.getElementById('visitAlert');
         if (alertDiv) {
@@ -688,7 +640,6 @@ ZAID.checkVisitLimit = function() {
     }
 };
 
-// ================== صفحة الاشتراك ==================
 ZAID.showSub = function() {
   ZAID.showPage('pageSub');
   var lc = document.getElementById('subContent');
@@ -716,25 +667,15 @@ ZAID.showSub = function() {
     </div>
   `;
 };
-
-ZAID.subscribeWhatsApp = function(type, amount) {
-    let msg = `مرحباً، أريد الاشتراك في المنصة كـ (${type}).\nقيمة الاشتراك: ${amount} د.ت.`;
-    window.open(`https://wa.me/21655335477?text=${encodeURIComponent(msg)}`, '_blank');
-};
-
-ZAID.isSubscribed = function() {
-    if(!ZAID.user) return false;
-    if(ZAID.user.isSub === true && ZAID.user.subExpiry > Date.now()) return true;
-    return false;
-};
-// ================== لوحة تحكم المشرف (جلب البيانات، الاشتراكات) ==================
+ZAID.subscribeWhatsApp = function(type, amount) { let msg = `مرحباً، أريد الاشتراك في المنصة كـ (${type}).\nقيمة الاشتراك: ${amount} د.ت.`; window.open(`https://wa.me/21655335477?text=${encodeURIComponent(msg)}`, '_blank'); };
+ZAID.isSubscribed = function() { if(!ZAID.user) return false; if(ZAID.user.isSub === true && ZAID.user.subExpiry > Date.now()) return true; return false; };
+// ================== لوحة تحكم المشرف ==================
 ZAID.loadAdminData = function() {
     var listEl = document.getElementById('adminUsersList');
     if(!listEl) return;
-    listEl.innerHTML = '⏳ جاري تحميل البيانات من Firebase...';
+    listEl.innerHTML = '⏳ جاري تحميل البيانات...';
     
-    // 1. جلب المسجلين (مع حالة الاشتراك)
-    db.collection("users").get().then(function(qs) {
+    db.collection("users").onSnapshot(function(qs) {
       var html = '<h3 style="color:#fbbf24; margin:15px 0; text-align:center;">👥 المستخدمون المسجلون ('+qs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
                  '<th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">المهنة</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">المدينة</th><th style="padding:8px; border:1px solid #475569;">التصنيف</th><th style="padding:8px; border:1px solid #475569;">الاشتراك</th><th style="padding:8px; border:1px solid #475569;">إجراء</th></tr>';
       if(qs.empty) html += '<tr><td colspan="9" style="padding:10px;">لا يوجد مسجلون بعد.</td></tr>';
@@ -748,9 +689,8 @@ ZAID.loadAdminData = function() {
       });
       html += '</table></div>'; 
       
-      // 2. جلب طلبات الطلاب (تربص/شغل)
       db.collection("requests").get().then(function(reqQs) {
-          html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">📋 طلبات التربص والشغل (من الطلاب) ('+reqQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
+          html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">📋 طلبات التربص والشغل ('+reqQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
                  '<th style="padding:8px; border:1px solid #475569;">النوع</th><th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">الهدف</th><th style="padding:8px; border:1px solid #475569;">السيرة الذاتية</th><th style="padding:8px; border:1px solid #475569;">التاريخ</th></tr>';
           if(reqQs.empty) html += '<tr><td colspan="7" style="padding:10px;">لا توجد طلبات بعد.</td></tr>';
           reqQs.forEach(function(doc) {
@@ -759,9 +699,8 @@ ZAID.loadAdminData = function() {
           });
           html += '</table></div>';
           
-          // 3. جلب عروض المؤسسات (مع أزرار الموافقة)
           db.collection("job_offers").get().then(function(jobQs) {
-              html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">🏢 عروض الشغل (من المؤسسات) ('+jobQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
+              html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">🏢 عروض الشغل ('+jobQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
                      '<th style="padding:8px; border:1px solid #475569;">المؤسسة</th><th style="padding:8px; border:1px solid #475569;">الوظيفة</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">الحالة</th><th style="padding:8px; border:1px solid #475569;">الإجراء</th></tr>';
               if(jobQs.empty) html += '<tr><td colspan="5" style="padding:10px;">لا توجد عروض بعد.</td></tr>';
               jobQs.forEach(function(doc) {
@@ -772,35 +711,27 @@ ZAID.loadAdminData = function() {
                   html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(j.company||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(j.title||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(j.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+statusText+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+'</td></tr>';
               });
               html += '</table></div>';
-              
               listEl.innerHTML = html;
           }).catch(e => { listEl.innerHTML = html + '<p style="color:red;">خطأ في تحميل العروض: '+e.message+'</p>'; });
       }).catch(e => { listEl.innerHTML = '<p style="color:red;">خطأ في تحميل الطلبات: '+e.message+'</p>'; });
       
-    }).catch(function(e) {
-        listEl.innerHTML = '<div style="color:red;">خطأ في جلب البيانات: '+e.message+'</div>';
+    }, function(error) {
+        listEl.innerHTML = '<div style="color:red;">خطأ في جلب البيانات: '+error.message+'</div>';
     });
 };
 
-// ================== دالة تفعيل الاشتراك ==================
 ZAID.activateSubscription = function(userId) {
     if(!confirm('هل تريد تفعيل اشتراك هذا المستخدم لمدة سنة؟')) return;
     var oneYearFromNow = Date.now() + (365 * 24 * 60 * 60 * 1000);
-    db.collection("users").doc(userId).update({
-        isSub: true,
-        subExpiry: oneYearFromNow
-    }).then(function() {
-        alert('✅ تم تفعيل الاشتراك بنجاح لمدة سنة!');
-        ZAID.loadAdminData();
-    }).catch(function(error) {
-        alert('❌ حدث خطأ أثناء تفعيل الاشتراك: ' + error.message);
-    });
+    db.collection("users").doc(userId).update({ isSub: true, subExpiry: oneYearFromNow })
+    .then(function() { alert('✅ تم تفعيل الاشتراك بنجاح لمدة سنة!'); })
+    .catch(function(error) { alert('❌ حدث خطأ: ' + error.message); });
 };
 
 ZAID.approveJob = function(id) {
     if(!confirm('هل تأكدت من استلام مبلغ 50 د.ت؟ سيتم تفعيل العرض للطلبة.')) return;
     db.collection("job_offers").doc(id).update({ status: 'active' })
-    .then(() => { alert('✅ تم تفعيل العرض بنجاح!'); ZAID.loadAdminData(); })
+    .then(() => { alert('✅ تم تفعيل العرض بنجاح!'); })
     .catch(e => alert('خطأ: ' + e.message));
 };
 
@@ -823,10 +754,11 @@ ZAID.exportExcel = function() {
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'المسجلين_منصة_زايد.csv'; a.click();
   });
 };
-// ================== رفع المحتوى (مع دعم المجلدات) ==================
+
+// ================== رفع المحتوى للمجلدات ==================
 ZAID.uploadContent = function() {
     var targetSection = document.getElementById('uploadSection').value;
-    var subFolder = document.getElementById('uploadSubFolder').value.trim() || 'محتوى عام';
+    var subFolder = document.getElementById('uploadSubFolder').value; 
     var contentType = document.getElementById('uploadType').value;
     var title = document.getElementById('uploadTitle').value.trim();
     var desc = document.getElementById('uploadDesc').value.trim();
@@ -870,10 +802,10 @@ ZAID.uploadContent = function() {
         })
         .then(function(result) {
             if (result.error) throw result.error;
-            return supabaseClient.storage.from('uploads').createSignedUrl(result.data.path, 2592000);
+            const pub = supabaseClient.storage.from('uploads').getPublicUrl(result.data.path);
+            return { data: { signedUrl: pub.data.publicUrl } };
         })
         .then(function(urlResult) {
-            if (urlResult.error) throw urlResult.error;
             uploadData.fileUrl = urlResult.data.signedUrl;
             uploadData.fileName = file.name;
             saveToFirestore(uploadData);
@@ -916,19 +848,20 @@ document.addEventListener('change', function(e) {
     }
 });
 
-// ================== دالة جلب المحتوى وتجميعه في مجلدات ==================
-ZAID.loadSectionContent = function(section, containerId) {
+// ================== دالة جلب المحتوى (تفلتر الملفات حسب المجلد) ==================
+ZAID.loadSectionContent = function(section, containerId, filterFolder = null) {
     if(!window.db) return;
     var container = document.getElementById(containerId);
     if(!container) return;
     
     db.collection("platform_content").where("targetSection", "==", section).get().then(function(qs) {
-        if(qs.empty) { container.innerHTML = '<p style="text-align:center;color:#cbd5e1;">لا يوجد محتوى مرفوع في هذا القسم حالياً.</p>'; return; }
+        if(qs.empty) { container.innerHTML = '<p style="text-align:center;color:#cbd5e1; font-size:16px;">لا يوجد محتوى مرفوع في هذا القسم حالياً.</p>'; return; }
         
         let groups = {};
         qs.forEach(function(doc) {
             let item = doc.data();
             let folder = item.subFolder || 'محتوى عام (بدون مجلد)';
+            if(filterFolder && folder !== filterFolder) return;
             if(!groups[folder]) groups[folder] = [];
             groups[folder].push(item);
         });
@@ -936,7 +869,9 @@ ZAID.loadSectionContent = function(section, containerId) {
         let html = '';
         for (let folderName in groups) {
             html += `<div style="background:#1e293b; border-radius:15px; padding:15px; margin-bottom:20px; border:2px solid #fbbf24;">`;
-            html += `<h3 style="color:#fbbf24; text-align:center; margin-bottom:15px; border-bottom:2px dashed #475569; padding-bottom:10px;">📁 ${folderName}</h3>`;
+            if(!filterFolder) {
+                html += `<h3 style="color:#fbbf24; text-align:center; margin-bottom:15px; border-bottom:2px dashed #475569; padding-bottom:10px; font-size:20px;">📁 ${folderName}</h3>`;
+            }
             html += `<div class="sel">`;
             groups[folderName].forEach(item => {
                 let clickAction = `window.open('${item.fileUrl}', '_blank')`;
@@ -948,10 +883,11 @@ ZAID.loadSectionContent = function(section, containerId) {
             });
             html += `</div></div>`;
         }
-        container.innerHTML = html;
+        container.innerHTML = html || '<p style="text-align:center;color:#cbd5e1; font-size:16px;">لا يوجد محتوى في هذا المجلد بعد.</p>';
     }).catch(function(e){ container.innerHTML = '❌ خطأ في التحميل: ' + e.message; });
 };
-
+</script>
+<script>
 // ================== محرك النطق ==================
 ZAID.speak = function(t, l) {
   if(!t) return; 
@@ -967,6 +903,14 @@ ZAID.speak = function(t, l) {
 };
 window.speak = ZAID.speak;
 
+ZAID.toast = function(msg, type) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:'+(type==='success'?'#22c55e':type==='error'?'#dc2626':'#3b82f6')+';color:white;padding:12px 25px;border-radius:30px;font-weight:900;z-index:99999;box-shadow:0 8px 25px rgba(0,0,0,0.3);font-family:Cairo;border:2px solid #fbbf24;';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 3000);
+};
+
 // ================== التوجيه الرئيسي ==================
 ZAID.openCat = function(cat) {
   if(cat === 'primary') return ZAID.showPrimaryApp();
@@ -977,6 +921,43 @@ ZAID.openCat = function(cat) {
   if(cat === 'books') return ZAID.showBooksSection();
   if(cat === 'ai') return ZAID.showAISection();
   if(cat === 'dict') return ZAID.openDict();
+  if(cat === 'courses') return ZAID.showCoursesSection();
+};
+
+// ================== قسم الابتدائي ==================
+ZAID.showPrimaryApp = function() {
+    ZAID.showPage('pageLesson');
+    document.getElementById('lc').innerHTML = `
+        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
+        <div class="htitle">🎒 المرحلة الابتدائية (3-6)</div>
+        <p style="text-align:center;color:#cbd5e1;margin-bottom:15px;">اختر المستوى الدراسي</p>
+        <div class="sel">
+            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.openPrimaryYear('السنة الثالثة', 'السنة الثالثة')">
+                <div style="font-size:50px;margin-bottom:10px;">📗</div><div class="lt">السنة الثالثة</div><div class="ld">دروس مبسطة + تمارين</div>
+            </div>
+            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.openPrimaryYear('السنة الرابعة', 'السنة الرابعة')">
+                <div style="font-size:50px;margin-bottom:10px;">📘</div><div class="lt">السنة الرابعة</div><div class="ld">أنشطة تفاعلية</div>
+            </div>
+            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.openPrimaryYear('السنة الخامسة', 'السنة الخامسة')">
+                <div style="font-size:50px;margin-bottom:10px;">📙</div><div class="lt">السنة الخامسة</div><div class="ld">تحضير للشهادة</div>
+            </div>
+            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.openPrimaryYear('السنة السادسة', 'السنة السادسة')">
+                <div style="font-size:50px;margin-bottom:10px;">📕</div><div class="lt">السنة السادسة</div><div class="ld">مراجعة شاملة</div>
+            </div>
+        </div>
+        <div id="primaryDynamic" style="margin-top:20px;"></div>
+    `;
+    ZAID.loadSectionContent('primary', 'primaryDynamic');
+};
+
+ZAID.openPrimaryYear = function(yearKey, yearName) {
+    ZAID.showPage('pageLesson');
+    document.getElementById('lc').innerHTML = `
+        <button class="back" onclick="ZAID.showPrimaryApp()">🔙 العودة للابتدائي</button>
+        <div class="htitle">🎒 ${yearName}</div>
+        <div id="primaryYearDynamic" style="margin-top:20px;"></div>
+    `;
+    ZAID.loadSectionContent('primary', 'primaryYearDynamic', yearKey);
 };
 
 // ================== قسم الثانوي ==================
@@ -1042,7 +1023,8 @@ ZAID.showArabicNative = function() {
   ZAID.showPage('pageLesson');
   document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">🇹🇳 اللغة العربية للناطقين بها</div><p style="text-align:center; color:#fff; padding:20px;">هذا القسم قيد الإعداد حالياً.</p>`;
 };
-// ================== قسم الإعدادي (التحليل البنيوي كامل) ==================
+
+// ================== قسم الإعدادي ==================
 ZAID.showMiddleTech = function() {
   ZAID.showPage('pageLesson');
   var lc = document.getElementById('lc');
@@ -1175,7 +1157,9 @@ ZAID.showAISection = function() {
           <div class="ld">الذكاء الاصطناعي في التعليم: من الفكرة إلى الدرس الجاهز</div>
       </div>
     </div>
+    <div id="aiDynamic"></div>
   `;
+  ZAID.loadSectionContent('ai', 'aiDynamic');
 };
 
 ZAID.lectureContent = {
@@ -1185,7 +1169,7 @@ ZAID.lectureContent = {
     'lecture4': { title: 'اللغة العربية والذكاء الاصطناعي', content: 'معالجة اللغة الطبيعية (NLP) تواجه تحديات مع العربية: الإعراب، الاشتقاق، اللهجات المتعددة، وندرة المدونات عالية الجودة. لكن هناك تقدم كبير في هذا المجال.' },
     'lecture5': { title: 'ورشة 1: AI في التعليم', content: 'كيف يمكن للمعلم استخدام أدوات AI (ChatGPT, Gemini) لتوليد تمارين، بناء دروس مخصصة، وتقديم تغذية راجعة فورية للطلاب.' },
     'lecture6': { title: 'ورشة 2: درس جاهز', content: 'خطوات بناء درس تفاعلي باستخدام AI: تحديد الهدف، جمع المحتوى، توليد التمارين، تصميم العرض، التقييم.' }
-};
+}
 
 ZAID.openLecture = function(id) {
     var l = ZAID.lectureContent[id];
@@ -1193,54 +1177,34 @@ ZAID.openLecture = function(id) {
     ZAID.showPage('pageLesson');
     document.getElementById('lc').innerHTML = '<button class="back" onclick="ZAID.showAISection()">🔙 العودة للمسارات</button><div class="htitle">'+l.title+'</div><div class="lesson-text">'+l.content+'</div>';
 };
-// ================== قسم اللغة العربية للناطقين بغيرها ==================
+
+// ================== قسم اللغة العربية ==================
 ZAID.showArabicLevels = function() {
   ZAID.showPage('pageLesson');
   var lc = document.getElementById('lc');
-
-  if(!document.getElementById('arabicStyle')) {
-    var style = document.createElement('style');
-    style.id = 'arabicStyle';
-    style.innerHTML = `
-      .tabs-app { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
-      .tab-btn-app { background: rgba(255,255,255,0.1); border: none; padding: 8px 25px; border-radius: 40px; color: white; cursor: pointer; width: auto; font-weight:bold; font-family:Cairo; transition:0.3s; }
-      .tab-btn-app:hover { transform: scale(1.05); }
-      .tab-content-app { display: none; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; }
-      .tab-content-app.active-tab { display: block; animation: fadeIn 0.4s; }
-      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    `;
-    document.head.appendChild(style);
-  }
-
   lc.innerHTML = `
     <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
     <div class="htitle">🌍 اللغة العربية للناطقين بغيرها</div>
     <div class="tabs-app">
         <button class="tab-btn-app active" onclick="ZAID.switchArabicTab('letters', this)" style="background:#fbbf24; color:#000;">🔤 الحروف</button>
         <button class="tab-btn-app" onclick="ZAID.switchArabicTab('levels', this)" style="background:rgba(255,255,255,0.15);">📚 المستويات (A1-C2)</button>
-        <button class="tab-btn-app" onclick="ZAID.switchArabicTab('exam', this)" style="background:rgba(255,255,255,0.15);">📝 الاختبارات</button>
     </div>
     <div id="arabicLettersTab" class="tab-content-app active-tab">
         <div class="arabic-grid" id="lettersGridApp"></div>
     </div>
     <div id="arabicLevelsTab" class="tab-content-app">
-        <p style="text-align:center; color:#cbd5e1; margin-bottom:15px;">اختر المستوى التعليمي المناسب لك لبدء الاختبار:</p>
+        <p style="text-align:center; color:#cbd5e1; margin-bottom:15px;">اختر المستوى التعليمي لعرض دروسه:</p>
         <div class="arabic-grid">
-            <div class="arabic-card"><h3>المستوى A1 (مبتدئ)</h3><p>التعارف، العائلة، الأرقام، التسوق.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('A1')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>المستوى A2 (أساسي)</h3><p>الطعام، السفر، الروتين اليومي.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('A2')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>المستوى B1 (متوسط)</h3><p>العمل، الصحة، وصف الأحداث.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('B1')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>المستوى B2 (متوسط عالي)</h3><p>البيئة، التكنولوجيا، النقاشات.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('B2')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>المستوى C1 (متقدم)</h3><p>الأدب، السياسة، التعبيرات الاصطلاحية.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('C1')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>المستوى C2 (إتقان)</h3><p>البلاغة، الفلسفة، النصوص المعقدة.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('C2')">ابدأ الاختبار</button></div>
+            <div class="arabic-card"><h3>المستوى A1 (مبتدئ)</h3><p>التعارف، العائلة، الأرقام، التسوق.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('A1')">عرض دروس A1</button></div>
+            <div class="arabic-card"><h3>المستوى A2 (أساسي)</h3><p>الطعام، السفر، الروتين اليومي.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('A2')">عرض دروس A2</button></div>
+            <div class="arabic-card"><h3>المستوى B1 (متوسط)</h3><p>العمل، الصحة، وصف الأحداث.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('B1')">عرض دروس B1</button></div>
+            <div class="arabic-card"><h3>المستوى B2 (متوسط عالي)</h3><p>البيئة، التكنولوجيا، النقاشات.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('B2')">عرض دروس B2</button></div>
+            <div class="arabic-card"><h3>المستوى C1 (متقدم)</h3><p>الأدب، السياسة، التعبيرات الاصطلاحية.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('C1')">عرض دروس C1</button></div>
+            <div class="arabic-card"><h3>المستوى C2 (إتقان)</h3><p>البلاغة، الفلسفة، النصوص المعقدة.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('C2')">عرض دروس C2</button></div>
         </div>
-    </div>
-    <div id="arabicExamTab" class="tab-content-app" style="background:#1e293b;">
-        <h3 id="examLevelTitle" style="color:#fbbf24; margin-bottom:15px; text-align:center;"></h3>
-        <div id="examQuestionsContainer"></div>
     </div>
     <div id="arabicDynamicContent" style="margin-top:20px;"></div>
   `;
-  ZAID.loadSectionContent('arabic', 'arabicDynamicContent');
   ZAID.initArabicApp();
 };
 
@@ -1257,41 +1221,10 @@ ZAID.initArabicApp = function() {
     grid.innerHTML = letters.map(l => `<div class="letter-card-app" onclick="ZAID.speak('${l}', 'ar')"><div class="big-letter-app">${l}</div></div>`).join('');
 };
 
-ZAID.arabicExamsData = {
-    'A1': { title: 'اختبار المستوى A1', questions: [{q: 'ما هو اسمك؟', opts: ['اسمي أحمد', 'أنا جوعان', 'شكراً'], ans: 0}, {q: 'اختر التحية الصحيحة:', opts: ['مرحباً', 'وداعاً', 'تصبح على خير'], ans: 0}] },
-    'A2': { title: 'اختبار المستوى A2', questions: [{q: 'أين تسكن؟', opts: ['أسكن في تونس', 'أحب القهوة', 'عمري 20 سنة'], ans: 0}, {q: 'كيف تذهب إلى العمل؟', opts: ['بالسيارة', 'نعم', 'غداً'], ans: 0}] },
-    'B1': { title: 'اختبار المستوى B1', questions: [{q: 'ماذا تفعل في وقت فراغك؟', opts: ['أقرأ الكتب', 'أنا بخير', 'هذا كتاب'], ans: 0}, {q: 'اشرح معنى "مثابر":', opts: ['مجتهد', 'كسول', 'غني'], ans: 0}] },
-    'B2': { title: 'اختبار المستوى B2', questions: [{q: 'أكمل: التكنولوجيا سهلت ________.', opts: ['الحياة', 'الطعام', 'السيارة'], ans: 0}, {q: 'ما هو عكس "تطور"؟', opts: ['تخلف', 'تقدم', 'نمو'], ans: 0}] },
-    'C1': { title: 'اختبار المستوى C1', questions: [{q: 'ناقش: تأثير الذكاء الاصطناعي على سوق العمل.', opts: ['يخلق وظائف جديدة ويلغي أخرى', 'لا تأثير له', 'يزيد البطالة فقط'], ans: 0}, {q: 'معنى "استشراف":', opts: ['التطلع للمستقبل', 'الرجوع للماضي', 'التردد'], ans: 0}] },
-    'C2': { title: 'اختبار المستوى C2', questions: [{q: 'اختر الصياغة الأصح بلاغياً:', opts: ['إنما الأعمال بالنيات', 'الأعمال بالنيات', 'النيات للأعمال'], ans: 0}, {q: 'ما معنى "الوجودية"؟', opts: ['فلسفة تؤكد حرية الإنسان', 'علم الفلك', 'فن الرسم'], ans: 0}] }
-};
-
-ZAID.startArabicExam = function(level) {
-    document.querySelectorAll('#lc .tab-content-app').forEach(c => c.classList.remove('active-tab'));
-    document.getElementById('arabicExamTab').classList.add('active-tab');
-    document.querySelectorAll('#lc .tabs-app .tab-btn-app').forEach(b => { b.style.background = 'rgba(255,255,255,0.15)'; b.style.color = 'white'; });
-    document.querySelectorAll('#lc .tabs-app .tab-btn-app')[2].style.background = '#fbbf24'; document.querySelectorAll('#lc .tabs-app .tab-btn-app')[2].style.color = '#000';
-    
-    document.getElementById('examLevelTitle').innerText = ZAID.arabicExamsData[level].title;
-    var html = '';
-    ZAID.arabicExamsData[level].questions.forEach((q, i) => {
-        html += `<div class="question-tech"><p>${i+1}. ${q.q}</p>`;
-        q.opts.forEach((opt, j) => { html += `<label style="display:block; margin-bottom:5px; color:#1e293b; font-weight:bold;"><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`; });
-        html += `</div>`;
-    });
-    html += `<button onclick="ZAID.checkArabicExam('${level}')" style="background:#22c55e; color:white; padding:12px; border-radius:10px; border:none; font-weight:bold; width:100%; cursor:pointer;">تصحيح الاختبار</button>`;
-    html += `<div id="examResult" style="margin-top:15px; font-size:18px; font-weight:bold; text-align:center;"></div>`;
-    document.getElementById('examQuestionsContainer').innerHTML = html;
-};
-
-ZAID.checkArabicExam = function(level) {
-    var score = 0;
-    ZAID.arabicExamsData[level].questions.forEach((q, i) => {
-        var selected = document.querySelector(`input[name="q${i}"]:checked`);
-        if(selected && parseInt(selected.value) === q.ans) score++;
-    });
-    var total = ZAID.arabicExamsData[level].questions.length;
-    document.getElementById('examResult').innerHTML = `<span style="color:${score === total ? '#22c55e' : '#fbbf24'};">نتيجتك: ${score} من ${total}</span>`;
+ZAID.loadArabicLevel = function(level) {
+    var container = document.getElementById('arabicDynamicContent');
+    container.innerHTML = '<p style="text-align:center;padding:15px;font-size:16px;">⏳ جاري تحميل دروس ' + level + '...</p>';
+    ZAID.loadSectionContent('arabic', 'arabicDynamicContent', level);
 };
 
 // ================== الألعاب ==================
@@ -1369,581 +1302,192 @@ ZAID.showBooksSection = function() {
     document.getElementById('lc').innerHTML = `
         <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
         <div class="htitle">📚 مكتبة الكتب والمراجع</div>
-        <div class="sel" style="margin-bottom:20px;">
-            <div class="lcard" style="background:linear-gradient(135deg,#1e3a8a,#1e40af);" onclick="ZAID.toast('الكتاب قيد الإضافة للمكتبة','info')"><div style="font-size:50px; margin-bottom:10px;">📘</div><div class="lt">مقدمة في الخوارزميات</div><div class="ld">مرجع أساسي للمبتدئين</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#065f46,#064e3b);" onclick="ZAID.toast('الكتاب قيد الإضافة للمكتبة','info')"><div style="font-size:50px; margin-bottom:10px;">📗</div><div class="lt">أساسيات الذكاء الاصطناعي</div><div class="ld">دليل تطبيقي شامل</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#7c2d12,#9a3412);" onclick="ZAID.toast('الكتاب قيد الإضافة للمكتبة','info')"><div style="font-size:50px; margin-bottom:10px;">📙</div><div class="lt">تكنولوجيا الشبكات</div><div class="ld">شرح مبسط للشبكات</div></div>
-        </div>
-        <h3 style="color:#fbbf24; text-align:center; margin-bottom:10px;">📤 كتب مرفوعة حديثاً</h3>
         <div id="booksDynamic"></div>
     `;
     ZAID.loadSectionContent('books', 'booksDynamic');
 };
 
-ZAID.showLecturesSection = function() {
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">🎤 المحاضرات</div><div id="lecturesDynamic"></div>`;
-    ZAID.loadSectionContent('lectures', 'lecturesDynamic');
-};
-// ================== المنجد الرباعي ==================
-ZAID.openDict = function() {
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `
-        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-        <div class="htitle">📖 المنجد الرباعي</div>
-        <div class="dict-box"><input type="text" id="dictSearch" class="inp" placeholder="ابحث..." oninput="ZAID.dictSearch()" style="width:100%;"><div id="dictResults" style="margin-top:15px;"></div></div>
-    `;
-    ZAID.dictSearch();
-};
-ZAID.dictData = [
-    { word: "Informatique", ar: "معلوماتية", fr: "Informatique", en: "Computer Science", meaning: "علم معالجة المعلومات" },
-    { word: "Intelligence Artificielle", ar: "الذكاء الاصطناعي", fr: "IA", en: "AI", meaning: "محاكاة الذكاء البشري" }
-];
-ZAID.dictSearch = function() {
-    var el = document.getElementById('dictSearch'); if(!el) return;
-    var q = (el.value || '').toLowerCase().trim();
-    var results = document.getElementById('dictResults');
-    var f = ZAID.dictData.filter(function(d){ return !q || d.word.toLowerCase().includes(q) || d.ar.includes(q); });
-    results.innerHTML = f.length ? f.map(function(d){
-        return '<div class="dict-word-card"><div class="dict-word">'+d.word+'</div><div class="dict-translation"><span>🇹🇳 '+d.ar+'</span><span>🇫🇷 '+d.fr+'</span><span>🇬🇧 '+d.en+'</span></div><div class="dict-meaning">'+d.meaning+'</div></div>';
-    }).join('') : '<p style="color:#cbd5e1;text-align:center;">لا توجد نتائج</p>';
-};
-
-// ================== الخدمات (تربص/شغل) ==================
-ZAID.openSrv = function(type) {
-    ZAID.showPage('pageLesson');
-    var titles = { 'internship': '📄 طلب تربص', 'job': '💼 طلب شغل', 'post_job': '🏢 نشر عرض شغل' };
-    document.getElementById('lc').innerHTML = `
-        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-        <div class="htitle">${titles[type]}</div>
-        <div style="background:#1e293b; padding:20px; border-radius:15px;">
-            <input type="text" id="srvName" class="inp" placeholder="الاسم الكامل *">
-            <input type="email" id="srvEmail" class="inp" placeholder="البريد الإلكتروني *">
-            <input type="text" id="srvSpec" class="inp" placeholder="الاختصاص *">
-            <button onclick="ZAID.submitService('${type}')" style="background:#22c55e;color:white;padding:12px;border:none;border-radius:10px;width:100%;font-weight:900;cursor:pointer;margin-top:10px;">🚀 إرسال</button>
-            <div id="srvStatus" style="margin-top:10px;text-align:center;"></div>
-        </div>
-    `;
-};
-ZAID.submitService = function(type) {
-    var name = document.getElementById('srvName').value.trim(); var email = document.getElementById('srvEmail').value.trim();
-    if(!name || !email) { document.getElementById('srvStatus').innerHTML = '<span style="color:#dc2626;">⚠️ يرجى ملء الحقول</span>'; return; }
-    var coll = type === 'post_job' ? 'job_offers' : 'requests';
-    db.collection(coll).add({ name, email, spec: document.getElementById('srvSpec').value.trim(), type, status:'pending', date: new Date().toISOString() }).then(() => { document.getElementById('srvStatus').innerHTML = '<span style="color:#22c55e;">✅ تم الإرسال</span>'; });
-};
-// ================== البث المباشر والتسجيل ==================
-ZAID.openLive = function() { ZAID.showPage('pageLive'); };
-ZAID.switchLiveTab = function(tab) {
-    document.getElementById('liveStreamPanel').style.display = tab === 'stream' ? 'block' : 'none';
-    document.getElementById('localRecordPanel').style.display = tab === 'record' ? 'block' : 'none';
-};
-ZAID.startLiveRoom = function() {
-    var roomName = 'zaid-live-' + Date.now();
-    var link = 'https://meet.jit.si/' + roomName;
-    var c = document.getElementById('jitsiContainer');
-    c.style.display = 'block'; c.innerHTML = '<iframe src="'+link+'" allow="camera;microphone;fullscreen" style="width:100%;height:100%;border:none;"></iframe>';
-    document.getElementById('liveWaitingMsg').style.display = 'none';
-    document.getElementById('liveLinkBox').style.display = 'block'; document.getElementById('liveShareLink').value = link;
-};
-ZAID.closeLiveRoom = function() {
-    var c = document.getElementById('jitsiContainer'); c.innerHTML = ''; c.style.display = 'none';
-    document.getElementById('liveWaitingMsg').style.display = 'block';
-    document.getElementById('liveLinkBox').style.display = 'none';
-};
-ZAID.copyLiveLink = function() { var i = document.getElementById('liveShareLink'); i.select(); document.execCommand('copy'); ZAID.toast('📋 تم النسخ', 'success'); };
-
-// كاميرا محلية
-ZAID.mediaStream = null; ZAID.mediaRecorder = null; ZAID.recordedChunks = []; ZAID.recordedBlob = null;
-ZAID.startCamera = function() {
-    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
-        ZAID.mediaStream = stream; document.getElementById('videoPreview').srcObject = stream; document.getElementById('videoPreview').style.display = 'block';
-        document.getElementById('startCameraBtn').disabled = true; document.getElementById('stopCameraBtn').disabled = false; document.getElementById('startRecordBtn').disabled = false;
-    }).catch(err => document.getElementById('videoStatus').textContent = '❌ خطأ: ' + err.message);
-};
-ZAID.stopCamera = function() {
-    if(ZAID.mediaStream) { ZAID.mediaStream.getTracks().forEach(t=>t.stop()); ZAID.mediaStream = null; }
-    document.getElementById('videoPreview').style.display = 'none'; document.getElementById('startCameraBtn').disabled = false;
-    document.getElementById('stopCameraBtn').disabled = true; document.getElementById('startRecordBtn').disabled = true;
-};
-ZAID.startRecording = function() {
-    if(!ZAID.mediaStream) return;
-    ZAID.recordedChunks = []; ZAID.mediaRecorder = new MediaRecorder(ZAID.mediaStream);
-    ZAID.mediaRecorder.ondataavailable = e => { if(e.data.size>0) ZAID.recordedChunks.push(e.data); };
-    ZAID.mediaRecorder.onstop = () => {
-        ZAID.recordedBlob = new Blob(ZAID.recordedChunks, { type: 'video/webm' });
-        document.getElementById('recordedVideo').src = URL.createObjectURL(ZAID.recordedBlob);
-        document.getElementById('recordedVideo').style.display = 'block'; document.getElementById('downloadVideoBtn').disabled = false;
-    };
-    ZAID.mediaRecorder.start(); document.getElementById('startRecordBtn').disabled = true; document.getElementById('stopRecordBtn').disabled = false;
-};
-ZAID.stopRecording = function() { if(ZAID.mediaRecorder) ZAID.mediaRecorder.stop(); document.getElementById('startRecordBtn').disabled = false; document.getElementById('stopRecordBtn').disabled = true; };
-ZAID.downloadVideo = function() { if(!ZAID.recordedBlob) return; let a=document.createElement('a'); a.href=URL.createObjectURL(ZAID.recordedBlob); a.download='video.webm'; a.click(); };
-// ================== الإشعارات ==================
-ZAID.toast = function(msg, type) {
-    var t = document.createElement('div'); t.textContent = msg;
-    t.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:'+(type==='success'?'#22c55e':(type==='error'?'#dc2626':'#3b82f6'))+';color:white;padding:12px 25px;border-radius:30px;font-weight:900;z-index:99999;font-family:Cairo;border:2px solid #fbbf24;box-shadow:0 5px 15px rgba(0,0,0,0.3);';
-    document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 3000);
-};
-
-// ================== حماية المحتوى: منع النسخ والتعديل للمستخدمين العاديين ==================
-(function() {
-    function isFormField(el) { return el && (['INPUT','TEXTAREA','SELECT'].includes(el.tagName) || el.isContentEditable); }
-    
-    document.addEventListener('contextmenu', e => { if (!ZAID.admin) e.preventDefault(); });
-    
-    document.addEventListener('keydown', e => {
-        if (ZAID.admin) return;
-        var k = (e.key || '').toLowerCase();
-        if (k === 'f12' || ((e.ctrlKey||e.metaKey) && ['u','s','p'].includes(k)) || ((e.ctrlKey||e.metaKey) && e.shiftKey && ['i','j','c','k'].includes(k)) || ((e.ctrlKey||e.metaKey) && ['c','a','x'].includes(k) && !isFormField(e.target))) {
-            e.preventDefault(); e.stopPropagation();
-        }
-    }, true);
-
-    document.addEventListener('copy', e => { if (!ZAID.admin && !isFormField(e.target)) e.preventDefault(); }, true);
-    document.addEventListener('cut', e => { if (!ZAID.admin && !isFormField(e.target)) e.preventDefault(); }, true);
-})();
-// ================== الترقيع الشامل: إعادة المحتوى الأصلي كاملاً + إصلاحات ==================
-
-// 1. إصلاح زر الابتدائي (مع نظام المجلدات)
-ZAID.showPrimaryApp = function() {
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `
-        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-        <div class="htitle">🎒 المرحلة الابتدائية (3-6)</div>
-        <p style="text-align:center; color:#cbd5e1; margin-bottom:15px;">اختر المستوى الدراسي لعرض المحتوى المرفوع:</p>
-        <div class="sel">
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_3', 'primaryContentDiv')">
-                <div style="font-size:50px; margin-bottom:10px;">📗</div>
-                <div class="lt">السنة الثالثة</div>
-                <div class="ld">الدروس والتمارين</div>
-            </div>
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_4', 'primaryContentDiv')">
-                <div style="font-size:50px; margin-bottom:10px;">📘</div>
-                <div class="lt">السنة الرابعة</div>
-                <div class="ld">الدروس والتمارين</div>
-            </div>
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_5', 'primaryContentDiv')">
-                <div style="font-size:50px; margin-bottom:10px;">📙</div>
-                <div class="lt">السنة الخامسة</div>
-                <div class="ld">الدروس والتمارين</div>
-            </div>
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_6', 'primaryContentDiv')">
-                <div style="font-size:50px; margin-bottom:10px;">📕</div>
-                <div class="lt">السنة السادسة</div>
-                <div class="ld">الدروس والتمارين</div>
-            </div>
-        </div>
-        <div id="primaryContentDiv" style="margin-top:20px;"></div>
-    `;
-};
-
-// 2. مسارات الذكاء الاصطناعي (المحتوى الكامل المفصل)
-ZAID.showAISection = function() {
-  ZAID.showPage('pageLesson');
-  document.getElementById('lc').innerHTML = `
-    <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-    <div class="htitle">🧠 مسارات الذكاء الاصطناعي</div>
-    <p style="text-align:center;color:#cbd5e1;margin-bottom:15px;font-size:16px;">اضغط على أي بطاقة لفتح المحاضرة المفصلة</p>
-    <div class="sel">
-      <div class="lcard" style="background:linear-gradient(135deg,#4c1d95,#6d28d9);" onclick="ZAID.openLecture('ai1')"><div style="font-size:50px; margin-bottom:10px;">🤖</div><div class="lt">مقدمة في AI</div><div class="ld">مفهومه، تاريخه، ومجالاته</div></div>
-      <div class="lcard" style="background:linear-gradient(135deg,#0e7490,#155e75);" onclick="ZAID.openLecture('ai2')"><div style="font-size:50px; margin-bottom:10px;">🧬</div><div class="lt">التعلم الآلي</div><div class="ld">كيف تتعلم الآلات من البيانات؟</div></div>
-      <div class="lcard" style="background:linear-gradient(135deg,#374151,#1f2937);" onclick="ZAID.openLecture('ai3')"><div style="font-size:50px; margin-bottom:10px;">🛡️</div><div class="lt">AI والأمن السيبراني</div><div class="ld">الهجمات الذكية وطرق الدفاع</div></div>
-    </div>
-  `;
-};
-
-ZAID.lectureContent = {
-    'ai1': { title: 'مقدمة في الذكاء الاصطناعي', content: '<h3>ما هو الذكاء الاصطناعي؟</h3><p>الذكاء الاصطناعي (AI) هو فرع من علوم الحاسوب يهدف إلى إنشاء أنظمة أو آلات تحاكي الذكاء البشري. يشمل ذلك القدرة على التعلم، والاستنتاج، وحل المشكلات، والإدراك، وفهم اللغة.</p><h3>تاريخ موجز</h3><p>بدأ المفهوم في الخمسينيات، لكنه شهد انفجاراً هائلاً في العقد الأخير بفضل زيادة القدرة الحاسوبية وتوفر البيانات الضخمة.</p><h3>مجالاته الرئيسية</h3><ul><li><b>التعلم الآلي (ML):</b> الأنظمة التي تتعلم من البيانات.</li><li><b>معالجة اللغة الطبيعية (NLP):</b> فهم وإنتاج اللغة البشرية مثل ChatGPT.</li><li><b>الرؤية الحاسوبية (CV):</b> تمكين الآلات من "رؤية" وفهم الصور.</li></ul>' },
-    'ai2': { title: 'التعلم الآلي (Machine Learning)', content: '<h3>مفهوم التعلم الآلي</h3><p>بدلاً من برمجة القواعد يدوياً، نعطي الخوارزمية بيانات كثيرة، وهي تستنتج القواعد بنفسها. مثلاً: بدلاً من كتابة كود "إذا كان هناك أذنان وعينان فهو قط"، نعرض على الخوارزمية آلاف صور القطط والكلاب، وهي تتعلم التفريق بينهما.</p><h3>أنواع التعلم</h3><ul><li><b>التعلم الخاضع للإشراف:</b> البيانات مصنفة (مثال: صور مصنفة قطط وكلاب).</li><li><b>التعلم غير الخاضع للإشراف:</b> الخوارزمية تكتشف الأنماط بنفسها.</li><li><b>التعلم المعزز:</b> التعلم بالمكافأة والعقاب (مثل تدريب الروبوتات).</li></ul>' },
-    'ai3': { title: 'الذكاء الاصطناعي والأمن السيبراني', content: '<h3>الوجه المزدوج للعملة</h3><p>يُستخدم الذكاء الاصطناعي في كلا الجانبين: للهجوم والدفاع.</p><h3>في الهجوم</h3><p>المهاجمون يستخدمون AI لإنشاء رسائل تصيد احتيالي مقنعة جداً، أو لكتابة فيروسات تتغير لتتفادى برامج الحماية التقليدية.</p><h3>في الدفاع</h3><p>أنظمة الأمن الحديثة تستخدم AI لتحليل كميات هائلة من حركة مرور الشبكة لاكتشاف أي سلوك شاذ أو هجوم محتمل في الوقت الفعلي قبل حدوثه.</p>' }
-};
-
-ZAID.openLecture = function(id) {
-    var l = ZAID.lectureContent[id]; if(!l) return;
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = '<button class="back" onclick="ZAID.showAISection()">🔙 العودة للمسارات</button><div class="htitle">'+l.title+'</div><div class="lesson-text">'+l.content+'</div>';
-};
-
-// 3. المحاضرات والكتب (المحتوى الكامل)
 ZAID.showLecturesSection = function() {
     ZAID.showPage('pageLesson');
     document.getElementById('lc').innerHTML = `
         <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
         <div class="htitle">🎤 المحاضرات والندوات</div>
-        <p style="text-align:center;color:#cbd5e1;margin-bottom:15px;">محاضرات علمية في التكنولوجيا والذكاء الاصطناعي</p>
-        <div class="sel">
-            <div class="lcard" style="background:linear-gradient(135deg,#4c1d95,#6d28d9);" onclick="ZAID.openLecture('ai1')"><div style="font-size:50px;margin-bottom:10px;">🤖</div><div class="lt">مقدمة في AI</div><div class="ld">مفهوم الذكاء الاصطناعي</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#374151,#1f2937);" onclick="ZAID.openLecture('ai3')"><div style="font-size:50px;margin-bottom:10px;">🛡️</div><div class="lt">AI والجرائم الإلكترونية</div><div class="ld">الدفاع السيبراني</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#0e7490,#155e75);" onclick="ZAID.openLecture('ai2')"><div style="font-size:50px;margin-bottom:10px;">🧬</div><div class="lt">التعلم الآلي</div><div class="ld">أنواع التعلم</div></div>
-        </div>
-        <h3 style="color:#fbbf24; text-align:center; margin-top:20px;">📤 محاضرات مرفوعة</h3>
-        <div id="lecturesDynamic" style="margin-top:10px;"></div>
+        <div id="lecturesDynamic"></div>
     `;
     ZAID.loadSectionContent('lectures', 'lecturesDynamic');
 };
 
-ZAID.showBooksSection = function() {
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `
-        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-        <div class="htitle">📚 مكتبة الكتب والمراجع</div>
-        <div class="sel" style="margin-bottom:20px;">
-            <div class="lcard" style="background:linear-gradient(135deg,#1e3a8a,#1e40af);" onclick="ZAID.toast('الكتاب قيد الإضافة للمكتبة','info')"><div style="font-size:50px; margin-bottom:10px;">📘</div><div class="lt">مقدمة في الخوارزميات</div><div class="ld">مرجع أساسي للمبتدئين</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#065f46,#064e3b);" onclick="ZAID.toast('الكتاب قيد الإضافة للمكتبة','info')"><div style="font-size:50px; margin-bottom:10px;">📗</div><div class="lt">أساسيات الذكاء الاصطناعي</div><div class="ld">دليل تطبيقي شامل</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#7c2d12,#9a3412);" onclick="ZAID.toast('الكتاب قيد الإضافة للمكتبة','info')"><div style="font-size:50px; margin-bottom:10px;">📙</div><div class="lt">تكنولوجيا الشبكات</div><div class="ld">شرح مبسط للشبكات</div></div>
-        </div>
-        <h3 style="color:#fbbf24; text-align:center; margin-bottom:10px;">📤 كتب مرفوعة حديثاً</h3>
-        <div id="booksDynamic"></div>
-    `;
-    ZAID.loadSectionContent('books', 'booksDynamic');
-};
-
-// 4. المنجد الرباعي (كامل)
 ZAID.openDict = function() {
     ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `
-        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-        <div class="htitle">📖 المنجد الرباعي</div>
-        <div class="dict-box"><input type="text" id="dictSearch" class="inp" placeholder="🔍 ابحث عن مصطلح..." oninput="ZAID.dictSearch()" style="width:100%;"><div id="dictResults" style="margin-top:15px;"></div></div>
-    `;
-    ZAID.dictSearch();
+    document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">📖 المنجد الرباعي</div><p style="text-align:center;padding:20px;">قيد الإعداد.</p>`;
 };
-ZAID.dictData = [
-    { word: "Informatique", ar: "معلوماتية", fr: "Informatique", en: "Computer Science", meaning: "علم معالجة المعلومات بالحاسوب" },
-    { word: "Intelligence Artificielle", ar: "الذكاء الاصطناعي", fr: "IA", en: "AI", meaning: "محاكاة الذكاء البشري بالآلة" },
-    { word: "Algorithme", ar: "خوارزمية", fr: "Algorithme", en: "Algorithm", meaning: "سلسلة خطوات لحل مشكلة" },
-    { word: "Réseau", ar: "شبكة", fr: "Réseau", en: "Network", meaning: "ربط عدة أجهزة للتواصل" },
-    { word: "Base de données", ar: "قاعدة بيانات", fr: "Base de données", en: "Database", meaning: "مجموعة منظمة من البيانات" },
-    { word: "Sécurité", ar: "أمن سيبراني", fr: "Sécurité", en: "Security", meaning: "حماية الأنظمة من الهجمات" },
-    { word: "Programmation", ar: "برمجة", fr: "Programmation", en: "Programming", meaning: "كتابة أكواد لتنفيذ مهام" },
-    { word: "Ordinateur", ar: "حاسوب", fr: "Ordinateur", en: "Computer", meaning: "جهاز إلكتروني لمعالجة البيانات" }
-];
-ZAID.dictSearch = function() {
-    var el = document.getElementById('dictSearch'); if(!el) return;
-    var q = (el.value || '').toLowerCase().trim();
-    var results = document.getElementById('dictResults');
-    var f = ZAID.dictData.filter(function(d){ return !q || d.word.toLowerCase().includes(q) || d.ar.includes(q) || d.fr.toLowerCase().includes(q) || d.en.toLowerCase().includes(q); });
-    if(!f.length) { results.innerHTML = '<p style="color:#cbd5e1;text-align:center;">لا توجد نتائج</p>'; return; }
-    results.innerHTML = f.map(function(d){
-        return '<div class="dict-word-card"><div class="dict-word">'+d.word+'</div><div class="dict-translation"><span>🇹🇳 '+d.ar+'</span><span>🇫🇷 '+d.fr+'</span><span>🇬🇧 '+d.en+'</span></div><div class="dict-meaning">'+d.meaning+'</div><button class="dict-btn" style="background:#dc2626;" onclick="ZAID.speak(\''+d.word+'\',\'ar\')">🔊 عربي</button><button class="dict-btn" style="background:#3b82f6;" onclick="ZAID.speak(\''+d.fr+'\',\'fr\')">🔊 فرنسي</button><button class="dict-btn" style="background:#22c55e;" onclick="ZAID.speak(\''+d.en+'\',\'en\')">🔊 إنجليزي</button></div>';
-    }).join('');
-};
-
-// 5. اللغة العربية (الواجهة الكاملة والمستويات)
-ZAID.showArabicLevels = function() {
-  ZAID.showPage('pageLesson');
-  var lc = document.getElementById('lc');
-
-  if(!document.getElementById('arabicStyle')) {
-    var style = document.createElement('style'); style.id = 'arabicStyle';
-    style.innerHTML = `
-      .main-header-app { text-align: center; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 50px; margin-bottom: 20px; }
-      .main-header-app h1 { font-size: 1.5rem; background: linear-gradient(135deg, #f9d423, #f39c12); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-      .stats-panel-app { background: rgba(30,60,114,0.9); border-radius: 50px; padding: 10px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-      .stat-item-app { background: rgba(0,0,0,0.3); padding: 5px 15px; border-radius: 40px; color: white; }
-      .level-badge-app { background: linear-gradient(135deg, #f39c12, #e67e22); color: #1e2a3a; padding: 5px 15px; border-radius: 40px; font-weight: bold; }
-      .score-badge-app { background: #2ecc71; padding: 5px 15px; border-radius: 40px; font-weight: bold; color: white; }
-      .reset-btn-app { background: #e74c3c; border: none; padding: 5px 15px; border-radius: 40px; color: white; cursor: pointer; width: auto; }
-      .level-selector-app { background: rgba(0,0,0,0.3); border-radius: 50px; padding: 10px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-      .level-selector-app button { background: rgba(255,255,255,0.15); border: none; padding: 8px 18px; border-radius: 40px; color: white; cursor: pointer; transition: 0.3s; font-size: 0.85rem; width: auto; }
-      .level-selector-app button.active { background: #f39c12; color: #1e2a3a; }
-      .letters-grid-app { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; }
-      .letter-card-app { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 15px; border-right: 4px solid #f39c12; text-align:center; cursor:pointer; }
-      .big-letter-app { font-size: 2.5rem; font-weight: bold; color: #f9d423; text-align: center; margin-bottom:5px;}
-      .arabic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top:20px; }
-      .arabic-card { background: #1e293b; border-radius: 15px; padding: 15px; border-right: 4px solid #fbbf24; text-align:center; }
-      .arabic-card h3 { color: #fbbf24; margin-bottom: 10px; }
-      .arabic-card p { color: #cbd5e1; font-size: 14px; margin-bottom: 10px; }
-      .arabic-btn { background: #3b82f6; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-family:Cairo; }
-      .tab-content-app { display: none; background: rgba(255,255,255,0.08); border-radius: 20px; padding: 25px; }
-      .tab-content-app.active-tab { display: block; animation: fadeIn 0.4s; }
-      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    `;
-    document.head.appendChild(style);
-  }
-
-  lc.innerHTML = `
-    <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-    <div class="main-header-app"><h1>🌙 اللغة العربية للناطقين بغيرها</h1></div>
-    <div class="stats-panel-app">
-        <span class="stat-item-app">📚 المستوى: <span class="level-badge-app" id="levelDisplayApp">0</span></span>
-        <span class="stat-item-app">⭐ النقاط: <span class="score-badge-app" id="scoreDisplayApp">0</span></span>
-        <button class="reset-btn-app" onclick="ZAID.resetArabicProgress()">🔄 إعادة</button>
-    </div>
-    <div class="level-selector-app" id="levelSelectorApp">
-        <button data-level="0" class="active" onclick="ZAID.selectLevel(0)">0 - الحروف</button>
-        <button data-level="A1" onclick="ZAID.selectLevel('A1')">A1</button>
-        <button data-level="A2" onclick="ZAID.selectLevel('A2')">A2</button>
-        <button data-level="B1" onclick="ZAID.selectLevel('B1')">B1</button>
-        <button data-level="B2" onclick="ZAID.selectLevel('B2')">B2</button>
-        <button data-level="C1" onclick="ZAID.selectLevel('C1')">C1</button>
-        <button data-level="C2" onclick="ZAID.selectLevel('C2')">C2</button>
-    </div>
-    <div class="tabs-app">
-        <button class="tab-btn-app active" data-tab="letters" onclick="ZAID.switchArabicTab('letters')">🔤 الحروف</button>
-        <button class="tab-btn-app" data-tab="lessons" onclick="ZAID.switchArabicTab('lessons')">📖 الدروس</button>
-    </div>
-    <div id="lettersTabApp" class="tab-content-app active-tab">
-        <div id="lettersGridApp" class="letters-grid-app"></div>
-    </div>
-    <div id="lessonsTabApp" class="tab-content-app">
-        <p style="text-align:center; color:white;">سيتم إضافة دروس هذا المستوى قريباً.</p>
-    </div>
-    <div id="arabicDynamicContent" style="margin-top:20px;"></div>
-  `;
-
-  ZAID.loadSectionContent('arabic', 'arabicDynamicContent');
-  ZAID.initArabicApp();
-};
-
-ZAID.switchArabicTab = function(tab) {
-    document.querySelectorAll('.tab-btn-app').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content-app').forEach(c => c.classList.remove('active-tab'));
-    event.target.classList.add('active');
-    document.getElementById(tab + 'TabApp').classList.add('active-tab');
-};
-ZAID.selectLevel = function(l) { document.querySelectorAll('#levelSelectorApp button').forEach(b => b.classList.remove('active')); event.target.classList.add('active'); };
-ZAID.resetArabicProgress = function() { ZAID.toast('تم إعادة التعيين', 'success'); };
-
-ZAID.initArabicApp = function() {
-    var grid = document.getElementById('lettersGridApp');
-    if(!grid) return;
-    var letters = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
-    grid.innerHTML = letters.map(l => `<div class="letter-card-app" onclick="ZAID.speak('${l}', 'ar')"><div class="big-letter-app">${l}</div></div>`).join('');
-};
-</script>
-<script>
-// ================== الترقيع الشامل والنهائي (6.0) ==================
-// هذا الكود يعيد كل المحتويات الأصلية التي اختفت، ولا يحذف أي شيء من كودك القديم.
-
-// 1. مسح الكاش تلقائياً لتحديث الأجهزة
-const CURRENT_APP_VERSION = "6.0.0";
-if (localStorage.getItem('zaid_app_version') !== CURRENT_APP_VERSION) {
-    localStorage.clear();
-    localStorage.setItem('zaid_app_version', CURRENT_APP_VERSION);
-    window.location.reload(true); 
-}
-
-// 2. إصلاح التسجيل (البحث عن الإيميل أولاً + إعادة المحاولة)
-ZAID.register = function() {
-  var n = document.getElementById('fn').value.trim(); var p = document.getElementById('fp').value.trim(); var s = document.getElementById('fs').value.trim();
-  var e = document.getElementById('fe').value.trim(); var h = document.getElementById('fh').value.trim(); var c = document.getElementById('fc').value.trim(); var ci = document.getElementById('fci').value.trim();
-  
-  if(!n || !p || !s || !e || !h || !c || !ci) { alert('❌ يجب ملء جميع الحقول'); return; }
-  if(n.split(/\s+/).length < 2) { alert('❌ يرجى كتابة الاسم واللقب'); return; }
-  var cleanPhone = h.replace(/\D/g, ''); if(cleanPhone.length < 8) { alert('❌ رقم واتساب غير صحيح'); return; } h = cleanPhone; 
-  var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; if(!emailPattern.test(e)) { alert('❌ بريد إلكتروني غير صحيح'); return; }
-  
-  var btn = document.getElementById('btnReg'); btn.disabled = true; btn.textContent = '⏳ جاري التحقق...';
-  db.enablePersistence().catch(function(err) {});
-
-  db.collection("users").where("email", "==", e).get().then(function(querySnapshot) {
-      if (!querySnapshot.empty) {
-          var existingUser = querySnapshot.docs[0].data(); existingUser._id = querySnapshot.docs[0].id;
-          ZAID.user = existingUser; localStorage.setItem('zaid_current_user', JSON.stringify(existingUser));
-          document.getElementById('un').textContent = existingUser.name;
-          btn.disabled = false; btn.textContent = '🚪 دخول'; ZAID.showPage('pageHome'); ZAID.toast('✅ مرحباً بعودتك!', 'success');
-      } else {
-          var userId = 'u' + Date.now() + Math.floor(Math.random()*1000);
-          var newUser = { uid: userId, name: n, prof: p, spec: s, email: e, phone: h, country: c, city: ci, cat: ZAID.selectedCat, date: new Date().toISOString(), createdAt: firebase.firestore.FieldValue.serverTimestamp(), isSub: false, subExpiry: 0 };
-          function attemptSave(attempt) {
-              db.collection("users").doc(userId).set(newUser).then(function() {
-                newUser._id = userId;
-                fetch('https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec', { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newUser) }).catch(()=>{});
-                ZAID.user = newUser; localStorage.setItem('zaid_current_user', JSON.stringify(newUser));
-                document.getElementById('un').textContent = n; btn.disabled = false; btn.textContent = '🚪 دخول';
-                ['fn','fp','fs','fe','fh','fci'].forEach(id => document.getElementById(id).value = '');
-                ZAID.showPage('pageHome'); ZAID.toast('✅ تم التسجيل بنجاح!', 'success');
-              }).catch(function(err) { if (attempt < 3) { setTimeout(function() { attemptSave(attempt + 1); }, 1000); } else { btn.disabled = false; btn.textContent = '🚪 دخول'; alert('❌ فشل الاتصال بالخادم.'); } });
-          }
-          attemptSave(1);
-      }
-  }).catch(function(error) { btn.disabled = false; btn.textContent = '🚪 دخول'; alert('❌ خطأ في الاتصال: ' + error.message); });
-};
-
-// 3. إصلاح المنجد (النطق العربي الصحيح + المصطلحات الكاملة)
-ZAID.openDict = function() {
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">📖 المنجد الرباعي</div><div class="dict-box"><input type="text" id="dictSearch" class="inp" placeholder="🔍 ابحث..." oninput="ZAID.dictSearch()" style="width:100%;"><div id="dictResults" style="margin-top:15px;"></div></div>`;
-    ZAID.dictSearch();
-};
-ZAID.dictData = [
-    { word: "Informatique", ar: "معلوماتية", fr: "Informatique", en: "Computer Science", meaning: "علم معالجة المعلومات" },
-    { word: "Intelligence Artificielle", ar: "الذكاء الاصطناعي", fr: "IA", en: "AI", meaning: "محاكاة الذكاء البشري" },
-    { word: "Algorithme", ar: "خوارزمية", fr: "Algorithme", en: "Algorithm", meaning: "سلسلة خطوات لحل مشكلة" },
-    { word: "Réseau", ar: "شبكة", fr: "Réseau", en: "Network", meaning: "ربط عدة أجهزة" },
-    { word: "Base de données", ar: "قاعدة بيانات", fr: "Base de données", en: "Database", meaning: "مجموعة منظمة من البيانات" },
-    { word: "Sécurité", ar: "أمن سيبراني", fr: "Sécurité", en: "Security", meaning: "حماية الأنظمة من الهجمات" },
-    { word: "Programmation", ar: "برمجة", fr: "Programmation", en: "Programming", meaning: "كتابة أكواد" },
-    { word: "Ordinateur", ar: "حاسوب", fr: "Ordinateur", en: "Computer", meaning: "جهاز إلكتروني" }
-];
-ZAID.dictSearch = function() {
-    var el = document.getElementById('dictSearch'); if(!el) return; var q = (el.value || '').toLowerCase().trim(); var results = document.getElementById('dictResults');
-    var f = ZAID.dictData.filter(function(d){ return !q || d.word.toLowerCase().includes(q) || d.ar.includes(q); });
-    results.innerHTML = f.length ? f.map(function(d){
-        return '<div class="dict-word-card"><div class="dict-word">'+d.word+'</div><div class="dict-translation"><span>🇹🇳 '+d.ar+'</span><span>🇫🇷 '+d.fr+'</span><span>🇬🇧 '+d.en+'</span></div><div class="dict-meaning">'+d.meaning+'</div><button class="dict-btn" style="background:#dc2626;" onclick="ZAID.speak(\''+d.ar+'\',\'ar\')">🔊 عربي</button><button class="dict-btn" style="background:#3b82f6;" onclick="ZAID.speak(\''+d.fr+'\',\'fr\')">🔊 فرنسي</button><button class="dict-btn" style="background:#22c55e;" onclick="ZAID.speak(\''+d.en+'\',\'en\')">🔊 إنجليزي</button></div>';
-    }).join('') : '<p style="color:#cbd5e1;text-align:center;">لا توجد نتائج</p>';
-};
-
-// 4. إعادة المحتوى المفصل للذكاء الاصطناعي
-ZAID.showAISection = function() {
-  ZAID.showPage('pageLesson');
-  document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">🧠 مسارات الذكاء الاصطناعي</div><div class="sel">
-      <div class="lcard" style="background:linear-gradient(135deg,#4c1d95,#6d28d9);" onclick="ZAID.openLecture('ai1')"><div style="font-size:50px; margin-bottom:10px;">🤖</div><div class="lt">مقدمة في AI</div><div class="ld">مفهومه وتاريخه</div></div>
-      <div class="lcard" style="background:linear-gradient(135deg,#0e7490,#155e75);" onclick="ZAID.openLecture('ai2')"><div style="font-size:50px; margin-bottom:10px;">🧬</div><div class="lt">التعلم الآلي</div><div class="ld">كيف تتعلم الآلات؟</div></div>
-      <div class="lcard" style="background:linear-gradient(135deg,#374151,#1f2937);" onclick="ZAID.openLecture('ai3')"><div style="font-size:50px; margin-bottom:10px;">🛡️</div><div class="lt">AI والأمن</div><div class="ld">الدفاع السيبراني</div></div>
-  </div>`;
-};
-ZAID.lectureContent = {
-    'ai1': { title: 'مقدمة في الذكاء الاصطناعي', content: '<h3>ما هو الذكاء الاصطناعي؟</h3><p>هو فرع من علوم الحاسوب يهدف إلى إنشاء أنظمة تحاكي الذكاء البشري (التعلم، الاستنتاج، الإدراك).</p><h3>مجالاته:</h3><ul><li>التعلم الآلي (ML)</li><li>معالجة اللغة الطبيعية (NLP)</li><li>الرؤية الحاسوبية (CV)</li></ul>' },
-    'ai2': { title: 'التعلم الآلي', content: '<h3>كيف تتعلم الآلة؟</h3><p>بدلاً من برمجة القواعد، نعطي الخوارزمية بيانات كثيرة لتستنتج القواعد بنفسها. أنواعه: خاضع للإشراف، غير خاضع للإشراف، ومعزز.</p>' },
-    'ai3': { title: 'AI والأمن السيبراني', content: '<h3>الوجه المزدوج</h3><p>يُستخدم AI في الهجوم (رسائل تصيد ذكية) وفي الدفاع (اكتشاف الاختراقات في الوقت الفعلي).</p>' }
-};
-ZAID.openLecture = function(id) {
-    var l = ZAID.lectureContent[id]; if(!l) return; ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = '<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">'+l.title+'</div><div class="lesson-text">'+l.content+'</div>';
-};
-
-// 5. إصلاح زر الابتدائي مع المجلدات
-ZAID.showPrimaryApp = function() {
-    ZAID.showPage('pageLesson');
-    document.getElementById('lc').innerHTML = `
-        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-        <div class="htitle">🎒 المرحلة الابتدائية (3-6)</div>
-        <div class="sel">
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_3', 'primaryContentDiv')"><div style="font-size:50px; margin-bottom:10px;">📗</div><div class="lt">السنة الثالثة</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_4', 'primaryContentDiv')"><div style="font-size:50px; margin-bottom:10px;">📘</div><div class="lt">السنة الرابعة</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_5', 'primaryContentDiv')"><div style="font-size:50px; margin-bottom:10px;">📙</div><div class="lt">السنة الخامسة</div></div>
-            <div class="lcard" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="ZAID.loadSectionContent('primary_6', 'primaryContentDiv')"><div style="font-size:50px; margin-bottom:10px;">📕</div><div class="lt">السنة السادسة</div></div>
-        </div>
-        <div id="primaryContentDiv" style="margin-top:20px;"></div>
-    `;
-};
-
-// 6. إصلاح اللغة العربية (المستويات والحروف الكاملة)
-ZAID.showArabicLevels = function() {
-  ZAID.showPage('pageLesson');
-  var lc = document.getElementById('lc');
-  lc.innerHTML = `
-    <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-    <div class="htitle">🌍 اللغة العربية للناطقين بغيرها</div>
-    <div class="tabs-app">
-        <button class="tab-btn-app active" onclick="ZAID.switchArabicTab('letters', this)" style="background:#fbbf24; color:#000;">🔤 الحروف</button>
-        <button class="tab-btn-app" onclick="ZAID.switchArabicTab('levels', this)" style="background:rgba(255,255,255,0.15);">📚 المستويات (A1-C2)</button>
-        <button class="tab-btn-app" onclick="ZAID.switchArabicTab('exam', this)" style="background:rgba(255,255,255,0.15);">📝 الاختبارات</button>
-    </div>
-    <div id="arabicLettersTab" class="tab-content-app active-tab"><div class="arabic-grid" id="lettersGridApp"></div></div>
-    <div id="arabicLevelsTab" class="tab-content-app">
-        <div class="arabic-grid">
-            <div class="arabic-card"><h3>A1 (مبتدئ)</h3><p>التعارف، العائلة، الأرقام.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('A1')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>A2 (أساسي)</h3><p>الطعام، السفر، الروتين.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('A2')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>B1 (متوسط)</h3><p>العمل، الصحة.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('B1')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>B2 (متوسط عالي)</h3><p>البيئة، التكنولوجيا.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('B2')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>C1 (متقدم)</h3><p>الأدب، السياسة.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('C1')">ابدأ الاختبار</button></div>
-            <div class="arabic-card"><h3>C2 (إتقان)</h3><p>البلاغة، الفلسفة.</p><button class="arabic-btn" onclick="ZAID.startArabicExam('C2')">ابدأ الاختبار</button></div>
-        </div>
-    </div>
-    <div id="arabicExamTab" class="tab-content-app" style="background:#1e293b;"><h3 id="examLevelTitle" style="color:#fbbf24; text-align:center;"></h3><div id="examQuestionsContainer"></div></div>
-    <div id="arabicDynamicContent" style="margin-top:20px;"></div>
-  `;
-  ZAID.loadSectionContent('arabic', 'arabicDynamicContent');
-  ZAID.initArabicApp();
-};
-ZAID.switchArabicTab = function(tab, btn) {
-    document.querySelectorAll('#lc .tab-content-app').forEach(c => c.classList.remove('active-tab'));
-    document.getElementById('arabic' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab').classList.add('active-tab');
-    document.querySelectorAll('#lc .tabs-app .tab-btn-app').forEach(b => { b.style.background = 'rgba(255,255,255,0.15)'; b.style.color = 'white'; });
-    btn.style.background = '#fbbf24'; btn.style.color = '#000';
-};
-ZAID.initArabicApp = function() {
-    var grid = document.getElementById('lettersGridApp'); if(!grid) return;
-    var l = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
-    var names = ["ألف","باء","تاء","ثاء","جيم","حاء","خاء","دال","ذال","راء","زاي","سين","شين","صاد","ضاد","طاء","ظاء","عين","غين","فاء","قاف","كاف","لام","ميم","نون","هاء","واو","ياء"];
-    grid.innerHTML = l.map((char, i) => `<div class="letter-card-app" onclick="ZAID.speak('${names[i]}', 'ar')"><div class="big-letter-app">${char}</div><div style="color:white;font-size:14px;">${names[i]}</div></div>`).join('');
-};
-ZAID.arabicExamsData = {
-    'A1': { title: 'اختبار المستوى A1', questions: [{q: 'ما هو اسمك؟', opts: ['اسمي أحمد', 'أنا جوعان', 'شكراً'], ans: 0}, {q: 'اختر التحية الصحيحة:', opts: ['مرحباً', 'وداعاً', 'تصبح على خير'], ans: 0}] },
-    'A2': { title: 'اختبار المستوى A2', questions: [{q: 'أين تسكن؟', opts: ['أسكن في تونس', 'أحب القهوة', 'عمري 20 سنة'], ans: 0}, {q: 'كيف تذهب إلى العمل؟', opts: ['بالسيارة', 'نعم', 'غداً'], ans: 0}] },
-    'B1': { title: 'اختبار المستوى B1', questions: [{q: 'ماذا تفعل في وقت فراغك؟', opts: ['أقرأ الكتب', 'أنا بخير', 'هذا كتاب'], ans: 0}, {q: 'اشرح معنى "مثابر":', opts: ['مجتهد', 'كسول', 'غني'], ans: 0}] },
-    'B2': { title: 'اختبار المستوى B2', questions: [{q: 'أكمل: التكنولوجيا سهلت ________.', opts: ['الحياة', 'الطعام', 'السيارة'], ans: 0}, {q: 'ما هو عكس "تطور"؟', opts: ['تخلف', 'تقدم', 'نمو'], ans: 0}] },
-    'C1': { title: 'اختبار المستوى C1', questions: [{q: 'ناقش: تأثير الذكاء الاصطناعي على سوق العمل.', opts: ['يخلق وظائف ويلغي أخرى', 'لا تأثير له', 'يزيد البطالة'], ans: 0}, {q: 'معنى "استشراف":', opts: ['التطلع للمستقبل', 'الرجوع للماضي', 'التردد'], ans: 0}] },
-    'C2': { title: 'اختبار المستوى C2', questions: [{q: 'اختر الصياغة الأصح بلاغياً:', opts: ['إنما الأعمال بالنيات', 'الأعمال بالنيات', 'النيات للأعمال'], ans: 0}, {q: 'ما معنى "الوجودية"؟', opts: ['فلسفة تؤكد حرية الإنسان', 'علم الفلك', 'فن الرسم'], ans: 0}] }
-};
-ZAID.startArabicExam = function(level) {
-    ZAID.switchArabicTab('exam', document.querySelectorAll('#lc .tabs-app .tab-btn-app')[2]);
-    document.getElementById('examLevelTitle').innerText = ZAID.arabicExamsData[level].title;
-    var html = '';
-    ZAID.arabicExamsData[level].questions.forEach((q, i) => {
-        html += `<div class="question-tech"><p>${i+1}. ${q.q}</p>`;
-        q.opts.forEach((opt, j) => { html += `<label style="display:block; margin-bottom:5px; color:#1e293b; font-weight:bold;"><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`; });
-        html += `</div>`;
-    });
-    html += `<button onclick="ZAID.checkArabicExam('${level}')" style="background:#22c55e; color:white; padding:12px; border-radius:10px; border:none; font-weight:bold; width:100%;">تصحيح</button><div id="examResult" style="margin-top:15px; font-size:18px; font-weight:bold; text-align:center;"></div>`;
-    document.getElementById('examQuestionsContainer').innerHTML = html;
-};
-ZAID.checkArabicExam = function(level) {
-    var score = 0; ZAID.arabicExamsData[level].questions.forEach((q, i) => { var selected = document.querySelector(`input[name="q${i}"]:checked`); if(selected && parseInt(selected.value) === q.ans) score++; });
-    document.getElementById('examResult').innerHTML = `<span style="color:${score === ZAID.arabicExamsData[level].questions.length ? '#22c55e' : '#fbbf24'};">نتيجتك: ${score} من ${ZAID.arabicExamsData[level].questions.length}</span>`;
-};
-
-// 7. تعديل الرفع لدعم المجلدات
-ZAID.uploadContent = function() {
-    var targetSection = document.getElementById('uploadSection').value;
-    var subFolder = document.getElementById('uploadSubFolder') ? document.getElementById('uploadSubFolder').value.trim() : 'محتوى عام';
-    var contentType = document.getElementById('uploadType').value; var title = document.getElementById('uploadTitle').value.trim(); var desc = document.getElementById('uploadDesc').value.trim(); var statusEl = document.getElementById('uploadStatus');
-    if(!title) { alert('⚠️ يرجى إدخال عنوان المحتوى'); return; }
-    var uploadData = { targetSection: targetSection, subFolder: subFolder, title: title, description: desc, date: new Date().toISOString() };
-    if(contentType === 'url') {
-        var url = document.getElementById('uploadUrl').value.trim(); if(!url) { alert('⚠️ يرجى إدخال الرابط'); return; }
-        uploadData.fileUrl = url; uploadData.fileName = 'رابط خارجي'; saveToFirestore(uploadData);
-    } else {
-        var fileInput = document.getElementById('uploadFile'); if(!fileInput.files.length) { alert('⚠️ يرجى اختيار ملف'); return; }
-        var file = fileInput.files[0]; statusEl.innerHTML = '⏳ جاري الرفع...'; statusEl.style.color = '#fbbf24';
-        var fileName = 'platform_content/' + Date.now() + '_' + file.name.replace(/[^\w.\-]/g, '_'); var fileMime = file.type || 'application/octet-stream';
-        file.arrayBuffer().then(function(buffer) { return supabaseClient.storage.from('uploads').upload(fileName, new Blob([buffer], { type: fileMime }), { contentType: fileMime }); })
-        .then(function(result) { if (result.error) throw result.error; return supabaseClient.storage.from('uploads').createSignedUrl(result.data.path, 2592000); })
-        .then(function(urlResult) { if (urlResult.error) throw urlResult.error; uploadData.fileUrl = urlResult.data.signedUrl; uploadData.fileName = file.name; saveToFirestore(uploadData); })
-        .catch(function(error) { statusEl.innerHTML = '❌ فشل الاتصال بالشبكة. استخدم "الرابط الخارجي"'; statusEl.style.color = '#dc2626'; });
+// ================== تشغيل البث المباشر (YouTube Live) مع إصلاح خطأ 153 ==================
+ZAID.openLive = function() {
+    ZAID.showPage('pageLive');
+    var adminControls = document.getElementById('adminLiveControls');
+    if (adminControls) {
+        adminControls.style.display = ZAID.admin ? 'block' : 'none';
     }
-    function saveToFirestore(data) {
-        db.collection("platform_content").add(data).then(function() { statusEl.innerHTML = '✅ تم الرفع!'; statusEl.style.color = '#22c55e'; document.getElementById('uploadTitle').value = ''; document.getElementById('uploadFile').value = ''; }).catch(function(err) { statusEl.innerHTML = '❌ خطأ: ' + err.message; });
-    }
+    ZAID.listenLiveRoom();
+    ZAID.loadRecordedLive();
 };
 
-// 8. تعديل جلب المحتوى لدعم المجلدات
-ZAID.loadSectionContent = function(section, containerId) {
-    if(!window.db) return;
-    var container = document.getElementById(containerId); if(!container) return;
-    db.collection("platform_content").where("targetSection", "==", section).get().then(function(qs) {
-        if(qs.empty) { container.innerHTML = '<p style="text-align:center;color:#cbd5e1;">لا يوجد محتوى مرفوع.</p>'; return; }
-        let groups = {};
-        qs.forEach(function(doc) { let item = doc.data(); let folder = item.subFolder || 'محتوى عام'; if(!groups[folder]) groups[folder] = []; groups[folder].push(item); });
-        let html = '';
-        for (let folderName in groups) {
-            html += `<div style="background:#1e293b; border-radius:15px; padding:15px; margin-bottom:20px; border:2px solid #fbbf24;"><h3 style="color:#fbbf24; text-align:center;">📁 ${folderName}</h3><div class="sel">`;
-            groups[folderName].forEach(item => { html += `<div class="lcard" style="background:linear-gradient(135deg,#374151,#1f2937);" onclick="window.open('${item.fileUrl}', '_blank')"><div style="font-size:50px;">📄</div><div class="lt">${item.title}</div></div>`; });
-            html += `</div></div>`;
+ZAID.getYouTubeEmbedUrl = function(url) {
+    if (!url) return '';
+    url = url.trim();
+    // دعم رابط قناة يوتيوب المباشر: https://www.youtube.com/channel/CHANNEL_ID/live
+    // تم تحديثه لصيغة embed/live?channel= لحل خطأ 153
+    var channelLiveMatch = url.match(/youtube\.com\/channel\/([a-zA-Z0-9_-]+)\/live/i);
+    if (channelLiveMatch) {
+        return 'https://www.youtube.com/embed/live?channel=' + channelLiveMatch[1] + '&autoplay=1';
+    }
+    // دعم رابط القناة العادي
+    var channelMatch = url.match(/youtube\.com\/channel\/([a-zA-Z0-9_-]+)/i);
+    if (channelMatch) {
+        return 'https://www.youtube.com/embed/live?channel=' + channelMatch[1] + '&autoplay=1';
+    }
+    // دعم روابط الفيديو العادية: watch?v=ID / youtu.be/ID / live/ID / embed/ID
+    var videoMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+    if (videoMatch) {
+        return 'https://www.youtube.com/embed/' + videoMatch[1] + '?autoplay=1&rel=0';
+    }
+    if (url.includes('youtube.com/embed/')) {
+        return url;
+    }
+    return url;
+};
+
+ZAID.renderLivePlayer = function(embedUrl, originalUrl) {
+    var container = document.getElementById('jitsiContainer');
+    var waiting = document.getElementById('liveWaitingMsg');
+    if (!container) return;
+    var watchLink = originalUrl || embedUrl;
+    container.innerHTML = `
+        <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#000;">
+            <div style="background:#1e293b; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; flex-shrink:0;">
+                <span style="color:#fbbf24; font-size:13px; font-weight:900;">🔴 البث المباشر قيد التشغيل</span>
+                <a href="${watchLink}" target="_blank" rel="noopener noreferrer" style="background:#dc2626; color:#fff; padding:4px 12px; border-radius:15px; text-decoration:none; font-size:12px; font-weight:bold;">↗ فتح مباشرة على يوتيوب</a>
+            </div>
+            <div style="flex:1; width:100%; min-height:0;">
+                <iframe src="${embedUrl}" style="width:100%; height:100%; border:none;" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+        </div>
+    `;
+    container.style.display = 'block';
+    if (waiting) waiting.style.display = 'none';
+};
+
+ZAID.listenLiveRoom = function() {
+    if (!window.db) return;
+    if (ZAID._liveUnsub) {
+        try { ZAID._liveUnsub(); } catch(e) {}
+    }
+    ZAID._liveUnsub = db.collection("settings").doc("live").onSnapshot(function(doc) {
+        var container = document.getElementById('jitsiContainer');
+        var waiting = document.getElementById('liveWaitingMsg');
+        if (doc.exists) {
+            var data = doc.data();
+            if (data && data.active && (data.embedUrl || data.url)) {
+                var embedUrl = data.embedUrl || ZAID.getYouTubeEmbedUrl(data.url);
+                ZAID.renderLivePlayer(embedUrl, data.url);
+                var urlInput = document.getElementById('ytLiveUrl');
+                if (urlInput && data.url && !urlInput.value) {
+                    urlInput.value = data.url;
+                }
+            } else {
+                if (container) {
+                    container.style.display = 'none';
+                    container.innerHTML = '';
+                }
+                if (waiting) waiting.style.display = 'block';
+            }
         }
-        container.innerHTML = html;
+    }, function(err) {
+        console.log("Live listener error:", err);
     });
 };
 
-// 9. حقن حقل المجلد في لوحة المشرف (بدون المساس بالـ HTML)
-setTimeout(function() {
-    var sel = document.getElementById('uploadType');
-    if (sel && !document.getElementById('uploadSubFolder')) {
-        var input = document.createElement('input');
-        input.type = 'text'; input.id = 'uploadSubFolder'; input.className = 'inp'; input.placeholder = 'اسم المجلد (مثال: السنة الخامسة)';
-        input.style.cssText = 'width:100%; margin-bottom:10px; border-color:#fbbf24;';
-        sel.parentNode.parentNode.insertBefore(input, sel.parentNode.nextSibling);
-        
-        var upSel = document.getElementById('uploadSection');
-        if(upSel) { upSel.innerHTML = `<option value="primary_3">🎒 السنة الثالثة</option><option value="primary_4">🎒 السنة الرابعة</option><option value="primary_5">🎒 السنة الخامسة</option><option value="primary_6">🎒 السنة السادسة</option><option value="middle">📘 الإعدادي</option><option value="high">🎓 الثانوي</option><option value="university">🏛️ الجامعي</option><option value="lectures">🎤 المحاضرات</option><option value="books">📚 الكتب</option><option value="arabic">🌙 العربية</option>`; }
+ZAID.startLiveRoom = function() {
+    var urlInput = document.getElementById('ytLiveUrl');
+    var url = urlInput ? urlInput.value.trim() : '';
+    if (!url) {
+        alert('⚠️ يرجى لصق رابط البث المباشر من يوتيوب أولاً');
+        return;
     }
-}, 1500);
+    var embedUrl = ZAID.getYouTubeEmbedUrl(url);
+    ZAID.renderLivePlayer(embedUrl, url);
+    if (window.db) {
+        db.collection("settings").doc("live").set({
+            active: true,
+            url: url,
+            embedUrl: embedUrl,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(function() {
+            ZAID.toast('✅ تم بدء البث المباشر بنجاح', 'success');
+        }).catch(function(err) {
+            ZAID.toast('⚠️ تم التشغيل محلياً، لكن تعذر الحفظ في السحابة: ' + err.message, 'error');
+        });
+    } else {
+        ZAID.toast('✅ تم بدء البث المباشر', 'success');
+    }
+};
+
+ZAID.closeLiveRoom = function() {
+    var container = document.getElementById('jitsiContainer');
+    var waiting = document.getElementById('liveWaitingMsg');
+    if (container) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+    }
+    if (waiting) waiting.style.display = 'block';
+    if (window.db) {
+        db.collection("settings").doc("live").set({
+            active: false,
+            url: '',
+            embedUrl: '',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(function() {
+            ZAID.toast('⏹️ تم إغلاق البث المباشر', 'success');
+        }).catch(function(err) {
+            ZAID.toast('⚠️ تم الإغلاق محلياً: ' + err.message, 'error');
+        });
+    } else {
+        ZAID.toast('⏹️ تم إغلاق البث المباشر', 'success');
+    }
+};
+
+ZAID.loadRecordedLive = function() {
+    var container = document.getElementById('recordedSessions');
+    if (!container || !window.db) return;
+    container.innerHTML = '<p style="color:#cbd5e1; font-size:16px;">⏳ جاري تحميل التسجيلات...</p>';
+    db.collection("platform_content").where("targetSection", "==", "recorded_live").get().then(function(qs) {
+        if (qs.empty) {
+            container.innerHTML = '<p style="color:#cbd5e1; font-size:16px;">لم يتم إضافة تسجيلات بعد.</p>';
+            return;
+        }
+        var html = '';
+        qs.forEach(function(doc) {
+            var item = doc.data();
+            var embedUrl = ZAID.getYouTubeEmbedUrl(item.fileUrl || '');
+            html += `<div class="lcard" style="background:linear-gradient(135deg,#1e293b,#0f172a); border-color:#fbbf24;" onclick="ZAID.playRecordedLive('${embedUrl}', '${item.fileUrl || ''}')">
+                <div style="font-size:40px; margin-bottom:10px;">📺</div>
+                <div class="lt">${item.title || 'تسجيل حصة'}</div>
+                <div class="ld">${item.description || 'اضغط للمشاهدة'}</div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }).catch(function(e) {
+        container.innerHTML = '<p style="color:#cbd5e1; font-size:16px;">لم يتم إضافة تسجيلات بعد.</p>';
+    });
+};
+
+ZAID.playRecordedLive = function(embedUrl, originalUrl) {
+    var container = document.getElementById('jitsiContainer');
+    var waiting = document.getElementById('liveWaitingMsg');
+    if (!container) return;
+    ZAID.renderLivePlayer(embedUrl, originalUrl || embedUrl);
+    container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
 </script>
 </body>
 </html>
-</body>
-</html>
-
