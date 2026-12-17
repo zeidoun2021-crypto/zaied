@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>منصة زايد للتكنولوجيات الحاسوبية والذكاء الاصطناعي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
@@ -97,7 +101,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 .letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
 .letter-card { background: rgba(0,0,0,0.6); border-radius: 15px; padding: 15px; border-right: 4px solid #f39c12; }
 .big-letter { font-size: 2rem; font-weight: bold; color: #f9d423; text-align: center; }
-#jitsiContainer { width: 100%; height: 500px; border-radius: 15px; overflow: hidden; background: #000; margin-top:15px; display:none; border:3px solid #334155;}
+#jitsiContainer { width: 100%; height: 68vh; min-height: 420px; max-height: 720px; border-radius: 15px; overflow: hidden; background: #000; margin: 15px auto; display: none; border: 3px solid #334155; position: relative; }
 #htmlAdminModal { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.95); z-index:999999; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;}
 .slide-card{background:#fff;border-radius:20px;padding:20px;color:#1e293b;margin-bottom:15px;box-shadow:0 10px 25px rgba(0,0,0,0.2);}
 .slide-card .note{background:#fef3c7;padding:6px 15px;border-radius:20px;display:inline-block;margin-bottom:12px;font-weight:900;color:#92400e;font-size:14px;}
@@ -167,6 +171,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 .arabic-btn { background: #3b82f6; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-family:Cairo; }
 .letter-card-app { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 15px; border-right: 4px solid #f39c12; text-align:center; cursor:pointer; }
 .big-letter-app { font-size: 2.5rem; font-weight: bold; color: #f9d423; text-align: center; margin-bottom:5px;}
+.live-stage-video { width:100%; height:100%; object-fit:contain; object-position:center center; background:#000; display:block; }
 @media print{ body{ display:none !important; } }
 </style>
 </head>
@@ -231,14 +236,14 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 
         <div class="welcome-left">
             <div id="gw">
-                <h2>🔑 استمارة التسجيل</h2>
-                <input class="inp" id="fn" placeholder="👤 الاسم الكامل *" autocomplete="new-password" name="field_n_xyz" required>
-                <input class="inp" id="fp" placeholder="💼 المهنة *" autocomplete="new-password" name="field_p_xyz" required>
-                <input class="inp" id="fs" placeholder="🎯 الاختصاص *" autocomplete="new-password" name="field_s_xyz" required>
-                <input class="inp" id="fe" type="email" placeholder="📧 البريد الإلكتروني *" autocomplete="new-password" name="field_e_xyz" required>
-                <input class="inp" id="fh" type="tel" placeholder="📱 رقم الواتساب *" autocomplete="new-password" name="field_h_xyz" required>
-                <input class="inp" id="fc" placeholder="🌍 بلد الإقامة *" value="تونس" autocomplete="new-password" name="field_c_xyz" required>
-                <input class="inp" id="fci" placeholder="🏙️ المدينة *" autocomplete="new-password" name="field_ci_xyz" required>
+                <h2>🔑 استمارة التسجيل الإلزامية</h2>
+                <input class="inp" id="fn" placeholder="👤 الاسم الكامل (اسم ولقب) *" autocomplete="off" name="field_n_xyz" required>
+                <input class="inp" id="fp" placeholder="💼 المهنة *" autocomplete="off" name="field_p_xyz" required>
+                <input class="inp" id="fs" placeholder="🎯 الاختصاص *" autocomplete="off" name="field_s_xyz" required>
+                <input class="inp" id="fe" type="email" placeholder="📧 البريد الإلكتروني *" autocomplete="off" name="field_e_xyz" required>
+                <input class="inp" id="fh" type="tel" placeholder="📱 رقم الواتساب (8 أرقام على الأقل) *" autocomplete="off" name="field_h_xyz" required>
+                <input class="inp" id="fc" placeholder="🌍 بلد الإقامة *" value="تونس" autocomplete="off" name="field_c_xyz" required>
+                <input class="inp" id="fci" placeholder="🏙️ المدينة *" autocomplete="off" name="field_ci_xyz" required>
                 <div style="text-align:center;font-weight:900;color:#dc2626;margin-bottom:5px;font-size:14px;">⬇️ يرجى اختيار التصنيف ⬇️</div>
                 <div class="cats">
                     <div class="cat on" onclick="ZAID.selectCat(this, 'طفل')">طفل</div>
@@ -250,7 +255,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                 </div>
                 <button class="sbt" id="btnReg" style="background:#15803d;" onclick="ZAID.register()">🚪 دخول</button>
                 <div style="text-align:center;margin-top:15px;">
-                    <button type="button" onclick="document.getElementById('htmlAdminModal').style.display='flex'" style="background:#8b5cf6; border:2px solid #fbbf24; color:#fff; font-weight:900; padding:10px 20px; border-radius:25px; cursor:pointer; font-size:14px;">👑 دخول المشرف</button>
+                    <button type="button" onclick="ZAID.openAdminModal()" style="background:#8b5cf6; border:2px solid #fbbf24; color:#fff; font-weight:900; padding:10px 20px; border-radius:25px; cursor:pointer; font-size:14px;">👑 دخول المشرف</button>
                 </div>
             </div>
             <div style="margin-top: 15px; width: 100%;">
@@ -329,7 +334,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
     <div id="pageLesson" class="hide"><div id="lesson"><div id="lc"></div></div></div>
     <div id="pageGames" class="hide"><div id="lesson"><button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div id="lcGames"></div></div></div>
     
-    <!-- قسم البث المباشر المدمج بيوتيوب -->
+    <!-- قسم البث المباشر -->
     <div id="pageLive" class="hide">
         <div id="lesson">
             <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
@@ -338,17 +343,22 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
             <!-- لوحة تحكم المشرف للبث -->
             <div id="adminLiveControls" style="display:none; background:#1e293b; padding:15px; border-radius:15px; margin-bottom:15px; border:2px solid #fbbf24;">
                 <h3 style="color:#fbbf24; margin-bottom:10px; font-size:18px;">👨‍🏫 إدارة البث (للمشرف فقط)</h3>
-                <p style="color:#cbd5e1; font-size:14px; margin-bottom:10px;">قم بفتح بث يوتيوب (YouTube Live) من استوديو يوتيوب، ثم الصق رابط المشاهدة هنا.</p>
+                <p style="color:#cbd5e1; font-size:14px; margin-bottom:10px;">اضغط «▶️ بدء البث» ليبدأ فوراً بالكاميرا أو مشاركة الشاشة أو السبورة الافتراضية مع تسجيل الحصة كاملة تلقائياً.</p>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <input type="text" id="ytLiveUrl" placeholder="جاهز للبث المباشر التلقائي - اضغط بدء البث" readonly style="flex:1; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#22c55e; font-size:14px; text-align:center; font-weight:bold;">
+                    <input type="text" id="ytLiveUrl" value="البث المباشر التلقائي جاهز - لا يحتاج رابط" readonly style="flex:1; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#22c55e; font-size:14px; text-align:center; font-weight:bold;">
                     <button onclick="ZAID.startLiveRoom()" style="background:#22c55e; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">▶️ بدء البث</button>
                     <button onclick="ZAID.closeLiveRoom()" style="background:#dc2626; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">⏹️ إغلاق البث</button>
                 </div>
-                <p style="color:#94a3b8; font-size:12px; margin-top:10px;">💡 سيتم حفظ البث تلقائياً في قناتك على يوتيوب بعد انتهائه (كأرشيف للطلاب).</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                    <button onclick="ZAID.startLiveWithSource('camera')" style="background:#3b82f6; color:#fff; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">📷 كاميرا + مايك</button>
+                    <button onclick="ZAID.startLiveWithSource('screen')" style="background:#8b5cf6; color:#fff; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">🖥️ مشاركة الشاشة</button>
+                    <button onclick="ZAID.startLiveWithSource('canvas')" style="background:#f59e0b; color:#000; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">📝 سبورة مباشرة</button>
+                </div>
+                <p style="color:#94a3b8; font-size:12px; margin-top:10px;">💡 يتم حفظ تسجيل الحصة تلقائياً في «تسجيلات الحصص السابقة» بعد إغلاق البث.</p>
             </div>
 
             <!-- شاشة العرض -->
-            <div id="jitsiContainer" style="width:100%; height:500px; border-radius:15px; overflow:hidden; background:#000; border:3px solid #334155; display:none;"></div>
+            <div id="jitsiContainer"></div>
             
             <div id="liveWaitingMsg" style="text-align:center; padding:50px 20px; background:#0f172a; border-radius:15px; border:2px dashed #475569;">
                 <div style="font-size:60px; margin-bottom:15px;">📡</div>
@@ -356,7 +366,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                 <p style="color:#94a3b8; font-size:16px; margin-top:10px;">انتظر حتى يقوم المعلم ببدء البث.</p>
             </div>
 
-            <!-- أرشيف الحصص السابقة (يُدار عبر رفع الفيديو) -->
+            <!-- أرشيف الحصص السابقة -->
             <div style="margin-top:30px;">
                 <h3 style="color:#fbbf24; font-size:20px; margin-bottom:15px;">📺 تسجيلات الحصص السابقة</h3>
                 <div id="recordedSessions" class="sel">
@@ -374,6 +384,8 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
         <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
         <div class="htitle">👑 لوحة تحكم المشرف</div>
         
+        <div id="adminSummaryCounters" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:15px 0;"></div>
+
         <div style="background:#0f172a; border-radius:15px; padding:20px; margin:15px 0; border:2px dashed #fbbf24;">
             <h3 style="color:#fbbf24; text-align:center; margin-bottom:15px;">📤 رفع محتوى جديد</h3>
             <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
@@ -387,7 +399,6 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                     <option value="arabic">🌙 العربية</option>
                     <option value="recorded_live">📺 تسجيلات البث المباشر</option>
                 </select>
-                
                 <select id="uploadSubFolder" class="inp" style="flex:1; min-width:150px;">
                     <option value="محتوى عام">📁 محتوى عام</option>
                     <optgroup label="المرحلة الابتدائية">
@@ -405,7 +416,6 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                         <option value="C2">C2 إتقان</option>
                     </optgroup>
                 </select>
-
                 <select id="uploadType" class="inp" style="flex:1; min-width:150px;">
                     <option value="file">📁 ملف</option>
                     <option value="url">🔗 رابط خارجي</option>
@@ -420,21 +430,25 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
         <div style="background:#1e293b; padding:20px; border-radius:15px; margin-top:15px; width:100%; overflow-x:auto;">
             <div id="adminUsersList" style="max-height:600px; overflow-y:auto; text-align:center; font-size:14px;"></div>
             <button onclick="ZAID.exportExcel()" style="margin-top:15px; width:100%; padding:12px; background:#22c55e; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">📊 تصدير المسجلين</button>
-            <button onclick="ZAID.checkAdminHtml()" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث</button>
+            <button onclick="ZAID.loadAdminData(); ZAID.toast('تم التحديث','success');" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث</button>
         </div>
     </div>
 </div>
 
-<div id="htmlAdminModal">
+<div id="htmlAdminModal" onclick="if(event.target===this) ZAID.closeAdminModal()">
   <div style="background:#fff; padding:25px; border-radius:15px; max-width:400px; width:100%; text-align:center; border:4px solid #8b5cf6;">
     <div style="font-size:40px; margin-bottom:10px;">👑</div>
     <h2 style="color:#8b5cf6; margin-bottom:20px; font-size:22px;">دخول المشرف</h2>
-    <input type="password" id="adminPwd" class="inp" placeholder="كلمة المرور" style="text-align:center; font-size:20px;">
-    <button onclick="ZAID.checkAdminHtml()" style="width:100%; padding:14px; background:#8b5cf6; color:#fff; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; font-size:18px;">دخول</button>
-    <button onclick="document.getElementById('htmlAdminModal').style.display='none'" style="width:100%; padding:12px; background:#334155; color:#fff; border:none; border-radius:15px; cursor:pointer; font-size:16px;">إلغاء</button>
+    <form autocomplete="off" onsubmit="event.preventDefault(); ZAID.checkAdminHtml();">
+      <input type="text" style="display:none" autocomplete="off">
+      <input type="text" id="adminPwd" class="inp" placeholder="كلمة المرور" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="" style="text-align:center; font-size:20px; -webkit-text-security: disc; text-security: disc;">
+      <button type="submit" style="width:100%; padding:14px; background:#8b5cf6; color:#fff; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; font-size:18px;">دخول</button>
+    </form>
+    <button onclick="ZAID.closeAdminModal()" style="width:100%; padding:12px; background:#334155; color:#fff; border:none; border-radius:15px; cursor:pointer; font-size:16px;">إلغاء</button>
   </div>
 </div>
 <script>
+console.log('ZAID PLATFORM VERSION 2026-FINAL-V7');
 window.ZAID = window.ZAID || {};
 ZAID.ADMIN = '012345';
 ZAID.selectedCat = 'طفل';
@@ -455,6 +469,7 @@ try {
     firebase.initializeApp(firebaseConfig); 
     window.db = firebase.firestore(); 
     window.auth = firebase.auth(); 
+    window.storage = firebase.storage ? firebase.storage() : null;
 } catch(e) { 
     console.log("Firebase init error", e); 
 }
@@ -471,51 +486,96 @@ try {
     console.log("Supabase init error", e);
 }
 
-// ================== تفعيل تسجيل زوار المنصة تلقائياً ==================
+// ================== التحقق الإلزامي من صحة بيانات المستخدم ==================
+ZAID.validateUser = function(u) {
+    if (!u || typeof u !== 'object') return false;
+    var name = (u.name || '').trim();
+    var email = (u.email || '').trim();
+    var phone = (u.phone || '').replace(/\D/g, '');
+    var prof = (u.prof || '').trim();
+    var spec = (u.spec || '').trim();
+    var city = (u.city || '').trim();
+    var country = (u.country || '').trim();
+    var cat = (u.cat || '').trim();
+    if (name.split(/\s+/).length < 2) return false;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+    if (phone.length < 8) return false;
+    if (!prof || !spec || !city || !country || !cat) return false;
+    return true;
+};
+
+// ================== تسجيل الزوار (فقط بعد التسجيل ببيانات صحيحة) ==================
 ZAID.trackVisitor = function() {
     try {
+        if (!ZAID.validateUser(ZAID.user)) return; // منع تسجيل أي زائر غير مسجل
         var visitorId = localStorage.getItem('zaid_visitor_id');
         if (!visitorId) {
-            visitorId = 'v_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
+            visitorId = 'u_' + (ZAID.user.uid || Date.now());
             localStorage.setItem('zaid_visitor_id', visitorId);
         }
-        var totalLocalVisits = parseInt(localStorage.getItem('zaid_total_visits') || '0') + 1;
-        localStorage.setItem('zaid_total_visits', totalLocalVisits);
-
+        if (!sessionStorage.getItem('zaid_session_counted')) {
+            var totalLocalVisits = parseInt(localStorage.getItem('zaid_total_visits') || '0') + 1;
+            localStorage.setItem('zaid_total_visits', totalLocalVisits);
+            sessionStorage.setItem('zaid_session_counted', '1');
+        }
+        var localVisits = parseInt(localStorage.getItem('zaid_total_visits') || '1');
         var visitorData = {
             visitorId: visitorId,
-            name: (ZAID.user && ZAID.user.name) ? ZAID.user.name : 'زائر جديد',
-            email: (ZAID.user && ZAID.user.email) ? ZAID.user.email : 'زائر غير مسجل',
-            phone: (ZAID.user && ZAID.user.phone) ? ZAID.user.phone : '—',
-            city: (ZAID.user && ZAID.user.city) ? ZAID.user.city : '—',
-            country: (ZAID.user && ZAID.user.country) ? ZAID.user.country : '—',
-            isRegistered: !!ZAID.user,
-            localVisits: totalLocalVisits,
+            uid: ZAID.user.uid || visitorId,
+            name: ZAID.user.name,
+            email: ZAID.user.email,
+            phone: ZAID.user.phone,
+            prof: ZAID.user.prof,
+            spec: ZAID.user.spec,
+            city: ZAID.user.city,
+            country: ZAID.user.country,
+            cat: ZAID.user.cat,
+            isRegistered: true,
+            localVisits: localVisits,
             userAgent: navigator.userAgent,
             pageUrl: window.location.href,
             lastVisit: new Date().toISOString(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            updatedAt: (window.firebase && firebase.firestore) ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
         };
+        localStorage.setItem('zaid_last_visitor', JSON.stringify(visitorData));
 
         if (window.db) {
             db.collection("visitors").doc(visitorId).set(visitorData, { merge: true }).catch(function(e) {
-                console.log("Visitor log error:", e);
+                console.log("visitors write error:", e);
+            });
+            db.collection("platform_content").doc("visitor_" + visitorId).set({
+                targetSection: "visitor_log",
+                visitorId: visitorId,
+                title: visitorData.name,
+                description: visitorData.email + ' | ' + visitorData.phone + ' | ' + visitorData.city,
+                localVisits: visitorData.localVisits,
+                lastVisit: visitorData.lastVisit,
+                subFolder: "سجل الزوار",
+                date: visitorData.lastVisit
+            }, { merge: true }).catch(function(e) {
+                console.log("visitor_log fallback error:", e);
             });
         }
         if (!sessionStorage.getItem('zaid_visitor_logged')) {
             sessionStorage.setItem('zaid_visitor_logged', '1');
             try {
                 var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec';
-                fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'visitor', ...visitorData }) }).catch(function(){});
+                fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'registered_visitor', ...visitorData }) }).catch(function(){});
             } catch(err) {}
         }
     } catch(e) {
-        console.log("Track visitor error:", e);
+        console.log("trackVisitor error:", e);
     }
 };
 
-// ================== التنقل الأساسي ==================
+// ================== التنقل الأساسي مع منع غير المسجلين ==================
 ZAID.showPage = function(id) {
+  // حماية إلزامية: لا يمكن الدخول لأي صفحة بدون تسجيل صحيح أو دخول مشرف
+  if (id !== 'pageWelcome' && id !== 'pageAdmin' && !ZAID.admin && !ZAID.validateUser(ZAID.user)) {
+      alert('⚠️ يجب ملء استمارة التسجيل ببيانات صحيحة أولاً للدخول إلى المنصة');
+      id = 'pageWelcome';
+  }
+
   document.querySelectorAll('#main > div').forEach(p => p.classList.add('hide'));
   var target = document.getElementById(id);
   if(target) target.classList.remove('hide');
@@ -536,14 +596,20 @@ ZAID.showPage = function(id) {
   window.scrollTo(0, 0);
 
   if (id === 'pageHome') {
-      ZAID.trackVisitor();
-      if (ZAID.user && !ZAID.admin) {
-          ZAID.checkVisitLimit();
+      if (ZAID.validateUser(ZAID.user)) {
+          ZAID.trackVisitor();
+          if (!ZAID.admin) ZAID.checkVisitLimit();
       }
   }
 };
 
-ZAID.goHome = function() { ZAID.showPage('pageHome'); };
+ZAID.goHome = function() {
+    if (!ZAID.admin && !ZAID.validateUser(ZAID.user)) {
+        ZAID.showPage('pageWelcome');
+        return;
+    }
+    ZAID.showPage('pageHome');
+};
 
 ZAID.selectCat = function(el, cat) { 
     document.querySelectorAll('.cat').forEach(x => x.classList.remove('on')); 
@@ -564,24 +630,54 @@ ZAID.logout = function() {
     `;
     setTimeout(() => { window.open('', '_self', ''); window.close(); }, 500);
 };
+// ================== نافذة ودخول المشرف (مسح كلمة المرور نهائياً + منع Autofill) ==================
+ZAID.clearAdminPwd = function() {
+    var pwd = document.getElementById('adminPwd');
+    if (pwd) {
+        pwd.value = '';
+        pwd.setAttribute('value', '');
+    }
+};
 
-// ================== دخول المشرف ==================
+ZAID.openAdminModal = function() {
+    var modal = document.getElementById('htmlAdminModal');
+    ZAID.clearAdminPwd();
+    if (modal) modal.style.display = 'flex';
+    setTimeout(ZAID.clearAdminPwd, 50);
+    setTimeout(function() {
+        ZAID.clearAdminPwd();
+        var pwd = document.getElementById('adminPwd');
+        if (pwd) pwd.focus();
+    }, 200);
+    setTimeout(ZAID.clearAdminPwd, 500);
+};
+
+ZAID.closeAdminModal = function() {
+    ZAID.clearAdminPwd();
+    var modal = document.getElementById('htmlAdminModal');
+    if (modal) modal.style.display = 'none';
+    setTimeout(ZAID.clearAdminPwd, 100);
+};
+
 ZAID.checkAdminHtml = function() {
-    var pwd = document.getElementById('adminPwd').value.trim();
+    var pwdEl = document.getElementById('adminPwd');
+    var pwd = pwdEl ? pwdEl.value.trim() : '';
+    ZAID.clearAdminPwd();
     if(pwd === ZAID.ADMIN) {
         ZAID.admin = true;
-        document.getElementById('htmlAdminModal').style.display = 'none';
+        ZAID.closeAdminModal();
         ZAID.showPage('pageAdmin');
         document.getElementById('ti').textContent = '👑';
         document.getElementById('tt').textContent = 'مرحباً — المشرف';
         document.getElementById('bstats').style.display = 'inline-block';
         ZAID.loadAdminData();
+        ZAID.toast('✅ تم الدخول كمشرف', 'success');
     } else {
         alert('❌ كلمة المرور خاطئة');
     }
 };
 
-// ================== التسجيل (مُحصّن ضد الأخطاء + يسجل الزائر) ==================
+// ================== التسجيل الإلزامي الصارم (لا يقبل أي بيانات ناقصة) ==================
 ZAID.register = function() {
   var n = document.getElementById('fn').value.trim();
   var p = document.getElementById('fp').value.trim();
@@ -595,15 +691,13 @@ ZAID.register = function() {
       alert('❌ يجب ملء جميع الحقول الإجبارية');
       return;
   }
-
   if(n.split(/\s+/).length < 2) { 
       alert('❌ يرجى كتابة الاسم واللقب (كلمتين على الأقل)'); 
       return; 
   }
-  
   var cleanPhone = h.replace(/\D/g, ''); 
   if(cleanPhone.length < 8) { 
-      alert('❌ يرجى إدخال رقم واتساب صحيح'); 
+      alert('❌ يرجى إدخال رقم واتساب صحيح (8 أرقام على الأقل)'); 
       return; 
   }
   h = cleanPhone; 
@@ -613,12 +707,14 @@ ZAID.register = function() {
       alert('❌ يرجى إدخال بريد إلكتروني صحيح');
       return;
   }
+  if(!ZAID.selectedCat) {
+      alert('❌ يرجى اختيار التصنيف');
+      return;
+  }
   
   var btn = document.getElementById('btnReg');
   btn.disabled = true; btn.textContent = '⏳ جاري التسجيل...';
-  
   var userId = 'u' + Date.now() + Math.floor(Math.random()*1000);
-  
   var newUser = {
     uid: userId,
     name: n, prof: p, spec: s, email: e, phone: h, country: c, city: ci,
@@ -629,40 +725,45 @@ ZAID.register = function() {
     subExpiry: 0
   };
   
-  db.collection("users").doc(userId).set(newUser).then(function() {
+  function onRegisteredSuccess() {
     newUser._id = userId;
-    
-    try {
-        var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec';
-        fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newUser) }).catch(()=>{});
-    } catch(err) {}
-
     ZAID.user = newUser;
     localStorage.setItem('zaid_current_user', JSON.stringify(newUser));
     document.getElementById('un').textContent = n;
+    document.getElementById('tt').textContent = 'مرحباً — ' + n;
     btn.disabled = false; btn.textContent = '🚪 دخول';
-    
     ['fn','fp','fs','fe','fh','fci'].forEach(id => document.getElementById(id).value = '');
-    
-    ZAID.trackVisitor();
     ZAID.showPage('pageHome');
     ZAID.toast('✅ تم التسجيل بنجاح! مرحباً بك في منصة زايد', 'success');
-    
-  }).catch(function(err){
-    btn.disabled = false; btn.textContent = '🚪 دخول';
-    
-    let errorMsg = err.message;
-    if (err.code === 'permission-denied') {
-        errorMsg = 'تم رفض الإذن. يرجى التأكد من تفعيل قاعدة بيانات Firebase (Firestore) والسماح بالقراءة والكتابة.';
-    } else if (err.code === 'unavailable' || window.location.protocol === 'file:') {
-        errorMsg = 'فشل الاتصال بالخادم. إذا كنت تفتح الملف مباشرة من جهازك (file://)، يرجى وضعه على استضافة (مثل Netlify أو Live Server) لكي يعمل التسجيل.';
-    }
+  }
 
-    let errorDiv = document.createElement('div');
-    errorDiv.style.cssText = 'background:#fee2e2; color:#991b1b; border:2px solid #dc2626; padding:10px; border-radius:10px; margin-top:10px; font-weight:bold; text-align:center; font-size:14px;';
-    errorDiv.innerHTML = '❌ فشل التسجيل: ' + errorMsg;
-    let form = document.getElementById('gw');
-    if(form) form.appendChild(errorDiv);
+  db.collection("users").doc(userId).set(newUser).then(function() {
+    db.collection("platform_content").doc("reg_" + userId).set({
+        targetSection: "user_reg",
+        subFolder: "المسجلون الاحتياطيون",
+        title: n,
+        description: e + ' | ' + h + ' | ' + ci,
+        uid: userId, email: e, phone: h, prof: p, spec: s, city: ci, cat: ZAID.selectedCat,
+        date: new Date().toISOString()
+    }).catch(function(){});
+    onRegisteredSuccess();
+  }).catch(function(err){
+    console.log("users write failed, fallback to platform_content:", err);
+    db.collection("platform_content").doc("reg_" + userId).set({
+        targetSection: "user_reg",
+        subFolder: "المسجلون الاحتياطيون",
+        title: n,
+        description: e + ' | ' + h + ' | ' + ci,
+        uid: userId, email: e, phone: h, prof: p, spec: s, city: ci, cat: ZAID.selectedCat,
+        date: new Date().toISOString()
+    }).then(function() {
+        onRegisteredSuccess();
+    }).catch(function(err2) {
+        var localUsers = JSON.parse(localStorage.getItem('zaid_local_users') || '[]');
+        localUsers.push(newUser);
+        localStorage.setItem('zaid_local_users', JSON.stringify(localUsers));
+        onRegisteredSuccess();
+    });
   });
 };
 
@@ -724,61 +825,108 @@ ZAID.isSubscribed = function() { if(!ZAID.user) return false; if(ZAID.user.isSub
 // ================== لوحة تحكم المشرف ==================
 ZAID.loadAdminData = function() {
     var listEl = document.getElementById('adminUsersList');
+    var countersEl = document.getElementById('adminSummaryCounters');
     if(!listEl) return;
     listEl.innerHTML = '⏳ جاري تحميل البيانات...';
-    
-    db.collection("users").onSnapshot(function(qs) {
-      var html = '<h3 style="color:#fbbf24; margin:15px 0; text-align:center;">👥 المستخدمون المسجلون ('+qs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
-                 '<th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">المهنة</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">المدينة</th><th style="padding:8px; border:1px solid #475569;">التصنيف</th><th style="padding:8px; border:1px solid #475569;">الاشتراك</th><th style="padding:8px; border:1px solid #475569;">إجراء</th></tr>';
-      if(qs.empty) html += '<tr><td colspan="9" style="padding:10px;">لا يوجد مسجلون بعد.</td></tr>';
-      qs.forEach(function(doc) { 
-          var u = doc.data(); 
-          var subStatus = u.isSub ? '✅ مشترك' : '❌ غير مشترك';
-          var subColor = u.isSub ? '#22c55e' : '#dc2626';
-          var actionBtn = u.isSub ? '—' : `<button onclick="ZAID.activateSubscription('${doc.id}')" style="background:#fbbf24; color:#1e293b; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold;">تفعيل</button>`;
-          
-          html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(u.name||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.email||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.prof||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.city||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.cat||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:'+subColor+'">'+subStatus+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+'</td></tr>'; 
-      });
-      html += '</table></div>'; 
-      
-      db.collection("requests").get().then(function(reqQs) {
-          html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">📋 طلبات التربص والشغل ('+reqQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
-                 '<th style="padding:8px; border:1px solid #475569;">النوع</th><th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">الهدف</th><th style="padding:8px; border:1px solid #475569;">السيرة الذاتية</th><th style="padding:8px; border:1px solid #475569;">التاريخ</th></tr>';
-          if(reqQs.empty) html += '<tr><td colspan="7" style="padding:10px;">لا توجد طلبات بعد.</td></tr>';
-          reqQs.forEach(function(doc) {
-              var r = doc.data();
-              html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(r.type === 'job' ? '💼 شغل' : '📄 تربص')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.name||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.email||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.target||'—')+'</td><td style="border:1px solid #475569; padding:8px;"><a href="'+r.cv+'" target="_blank" style="color:#3b82f6;">عرض الرابط</a></td><td style="border:1px solid #475569; padding:8px;">'+(r.date||'—')+'</td></tr>';
-          });
-          html += '</table></div>';
-          
-          db.collection("job_offers").get().then(function(jobQs) {
-              html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">🏢 عروض الشغل ('+jobQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
-                     '<th style="padding:8px; border:1px solid #475569;">المؤسسة</th><th style="padding:8px; border:1px solid #475569;">الوظيفة</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">الحالة</th><th style="padding:8px; border:1px solid #475569;">الإجراء</th></tr>';
-              if(jobQs.empty) html += '<tr><td colspan="5" style="padding:10px;">لا توجد عروض بعد.</td></tr>';
-              jobQs.forEach(function(doc) {
-                  var j = doc.data();
-                  let statusText = j.status === 'pending' ? '⏳ قيد المراجعة' : '✅ نشط';
-                  let actionBtn = j.status === 'pending' ? `<button onclick="ZAID.approveJob('${doc.id}')" style="background:#22c55e; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">موافقة</button>` : 'تمت الموافقة';
-                  
-                  html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(j.company||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(j.title||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(j.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+statusText+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+'</td></tr>';
-              });
-              html += '</table></div>';
-              
-              db.collection("visitors").get().then(function(visQs) {
-                  html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">👀 سجل زوار المنصة ('+visQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
-                         '<th style="padding:8px; border:1px solid #475569;">المعرف</th><th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل/الحالة</th><th style="padding:8px; border:1px solid #475569;">عدد الزيارات</th><th style="padding:8px; border:1px solid #475569;">آخر زيارة</th></tr>';
-                  if(visQs.empty) html += '<tr><td colspan="5" style="padding:10px;">لا يوجد زوار مسجلون بعد.</td></tr>';
-                  visQs.forEach(function(doc) {
-                      var v = doc.data();
-                      html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(v.visitorId||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(v.name||'زائر')+'</td><td style="border:1px solid #475569; padding:8px;">'+(v.email||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:#22c55e; font-weight:bold;">'+(v.localVisits||1)+'</td><td style="border:1px solid #475569; padding:8px;">'+(v.lastVisit||'—')+'</td></tr>';
-                  });
-                  html += '</table></div>';
-                  listEl.innerHTML = html;
-              }).catch(function() { listEl.innerHTML = html; });
-          }).catch(e => { listEl.innerHTML = html + '<p style="color:red;">خطأ في تحميل العروض: '+e.message+'</p>'; });
-      }).catch(e => { listEl.innerHTML = '<p style="color:red;">خطأ في تحميل الطلبات: '+e.message+'</p>'; });
-      
-    }, function(error) {
+
+    Promise.all([
+        db.collection("users").get().catch(() => ({ docs: [], size: 0, forEach: function(){} })),
+        db.collection("visitors").get().catch(() => ({ docs: [], size: 0, forEach: function(){} })),
+        db.collection("platform_content").get().catch(() => ({ docs: [], size: 0, forEach: function(){} })),
+        db.collection("requests").get().catch(() => ({ docs: [], size: 0, forEach: function(){}, empty: true })),
+        db.collection("job_offers").get().catch(() => ({ docs: [], size: 0, forEach: function(){}, empty: true }))
+    ]).then(function(results) {
+        var usersQs = results[0], visitorsQs = results[1], contentQs = results[2], reqQs = results[3], jobQs = results[4];
+
+        var usersMap = {};
+        usersQs.forEach(function(doc) {
+            var u = doc.data();
+            var key = (u.email || u.uid || doc.id).toLowerCase();
+            if (ZAID.validateUser(u) || u.name) usersMap[key] = u;
+        });
+        var fallbackRegs = [], fallbackVisitors = [];
+        contentQs.forEach(function(doc) {
+            var item = doc.data();
+            if (item.targetSection === 'user_reg') {
+                var key = (item.email || item.uid || doc.id).toLowerCase();
+                if (!usersMap[key]) fallbackRegs.push(item);
+            }
+            if (item.targetSection === 'visitor_log') fallbackVisitors.push(item);
+        });
+        var localUsers = JSON.parse(localStorage.getItem('zaid_local_users') || '[]');
+        localUsers.forEach(function(u) {
+            var key = (u.email || u.uid || '').toLowerCase();
+            if (key && !usersMap[key] && !fallbackRegs.some(r => (r.email || '').toLowerCase() === key)) fallbackRegs.push(u);
+        });
+
+        var visitorsMap = {};
+        visitorsQs.forEach(function(doc) {
+            var v = doc.data();
+            if (v && v.isRegistered !== false && (v.name !== 'زائر جديد')) {
+                visitorsMap[v.visitorId || doc.id] = v;
+            }
+        });
+        fallbackVisitors.forEach(function(v) {
+            if (v && !visitorsMap[v.visitorId]) visitorsMap[v.visitorId] = v;
+        });
+
+        var totalUsers = Object.keys(usersMap).length + fallbackRegs.length;
+        var totalVisitors = Object.keys(visitorsMap).length;
+
+        if (countersEl) {
+            countersEl.innerHTML = `
+                <div style="background:#065f46; border:2px solid #10b981; border-radius:12px; padding:10px 18px; font-weight:900; color:#fff;">👥 المسجلون: ${totalUsers}</div>
+                <div style="background:#1e3a8a; border:2px solid #3b82f6; border-radius:12px; padding:10px 18px; font-weight:900; color:#fff;">👀 الزوار المسجلون: ${totalVisitors}</div>
+                <div style="background:#7c2d12; border:2px solid #f97316; border-radius:12px; padding:10px 18px; font-weight:900; color:#fff;">🔄 زيارات جهازك: ${localStorage.getItem('zaid_total_visits') || '1'}</div>
+            `;
+        }
+
+        var html = '<h3 style="color:#fbbf24; margin:15px 0; text-align:center;">👥 المستخدمون المسجلون ('+totalUsers+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
+                   '<th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">المهنة</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">المدينة</th><th style="padding:8px; border:1px solid #475569;">التصنيف</th><th style="padding:8px; border:1px solid #475569;">الاشتراك</th><th style="padding:8px; border:1px solid #475569;">إجراء</th></tr>';
+        if (totalUsers === 0) html += '<tr><td colspan="9" style="padding:10px;">لا يوجد مسجلون بعد.</td></tr>';
+        Object.keys(usersMap).forEach(function(k) {
+            var u = usersMap[k];
+            var subStatus = u.isSub ? '✅ مشترك' : '❌ غير مشترك';
+            var subColor = u.isSub ? '#22c55e' : '#dc2626';
+            var actionBtn = u.isSub ? '—' : `<button onclick="ZAID.activateSubscription('${u.uid || k}')" style="background:#fbbf24; color:#1e293b; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold;">تفعيل</button>`;
+            html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(u.name||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.email||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.prof||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.city||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.cat||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:'+subColor+'">'+subStatus+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+'</td></tr>';
+        });
+        fallbackRegs.forEach(function(u) {
+            html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(u.name||u.title||'—')+' (احتياطي)</td><td style="border:1px solid #475569; padding:8px;">'+(u.email||u.description||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.prof||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.city||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(u.cat||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:#fbbf24;">جديد</td><td style="border:1px solid #475569; padding:8px;">—</td></tr>';
+        });
+        html += '</table></div>';
+
+        html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">👀 سجل زوار المنصة ('+totalVisitors+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
+                '<th style="padding:8px; border:1px solid #475569;">المعرف</th><th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل/الحالة</th><th style="padding:8px; border:1px solid #475569;">عدد الزيارات</th><th style="padding:8px; border:1px solid #475569;">آخر زيارة</th></tr>';
+        if (totalVisitors === 0) html += '<tr><td colspan="5" style="padding:10px;">لا يوجد زوار مسجلون بعد.</td></tr>';
+        Object.keys(visitorsMap).forEach(function(k) {
+            var v = visitorsMap[k];
+            html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(v.visitorId||k)+'</td><td style="border:1px solid #475569; padding:8px;">'+(v.name||v.title||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(v.email||v.description||'—')+'</td><td style="border:1px solid #475569; padding:8px; color:#22c55e; font-weight:bold;">'+(v.localVisits||1)+'</td><td style="border:1px solid #475569; padding:8px;">'+(v.lastVisit||v.date||'—')+'</td></tr>';
+        });
+        html += '</table></div>';
+
+        html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">📋 طلبات التربص والشغل ('+reqQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
+               '<th style="padding:8px; border:1px solid #475569;">النوع</th><th style="padding:8px; border:1px solid #475569;">الاسم</th><th style="padding:8px; border:1px solid #475569;">الإيميل</th><th style="padding:8px; border:1px solid #475569;">الاختصاص</th><th style="padding:8px; border:1px solid #475569;">الهدف</th><th style="padding:8px; border:1px solid #475569;">السيرة الذاتية</th><th style="padding:8px; border:1px solid #475569;">التاريخ</th></tr>';
+        if(reqQs.empty) html += '<tr><td colspan="7" style="padding:10px;">لا توجد طلبات بعد.</td></tr>';
+        reqQs.forEach(function(doc) {
+            var r = doc.data();
+            html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(r.type === 'job' ? '💼 شغل' : '📄 تربص')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.name||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.email||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.spec||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(r.target||'—')+'</td><td style="border:1px solid #475569; padding:8px;"><a href="'+r.cv+'" target="_blank" style="color:#3b82f6;">عرض الرابط</a></td><td style="border:1px solid #475569; padding:8px;">'+(r.date||'—')+'</td></tr>';
+        });
+        html += '</table></div>';
+
+        html += '<h3 style="color:#fbbf24; margin:25px 0 15px 0; text-align:center;">🏢 عروض الشغل ('+jobQs.size+')</h3><div style="overflow-x:auto;"><table style="width:100%; color:white; text-align:center; border-collapse:collapse; white-space:nowrap; font-size:12px;"><tr style="background:#334155;">' +
+               '<th style="padding:8px; border:1px solid #475569;">المؤسسة</th><th style="padding:8px; border:1px solid #475569;">الوظيفة</th><th style="padding:8px; border:1px solid #475569;">الهاتف</th><th style="padding:8px; border:1px solid #475569;">الحالة</th><th style="padding:8px; border:1px solid #475569;">الإجراء</th></tr>';
+        if(jobQs.empty) html += '<tr><td colspan="5" style="padding:10px;">لا توجد عروض بعد.</td></tr>';
+        jobQs.forEach(function(doc) {
+            var j = doc.data();
+            let statusText = j.status === 'pending' ? '⏳ قيد المراجعة' : '✅ نشط';
+            let actionBtn = j.status === 'pending' ? `<button onclick="ZAID.approveJob('${doc.id}')" style="background:#22c55e; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">موافقة</button>` : 'تمت الموافقة';
+            html += '<tr><td style="border:1px solid #475569; padding:8px;">'+(j.company||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(j.title||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+(j.phone||'—')+'</td><td style="border:1px solid #475569; padding:8px;">'+statusText+'</td><td style="border:1px solid #475569; padding:8px;">'+actionBtn+'</td></tr>';
+        });
+        html += '</table></div>';
+
+        listEl.innerHTML = html;
+    }).catch(function(error) {
         listEl.innerHTML = '<div style="color:red;">خطأ في جلب البيانات: '+error.message+'</div>';
     });
 };
@@ -787,29 +935,27 @@ ZAID.activateSubscription = function(userId) {
     if(!confirm('هل تريد تفعيل اشتراك هذا المستخدم لمدة سنة؟')) return;
     var oneYearFromNow = Date.now() + (365 * 24 * 60 * 60 * 1000);
     db.collection("users").doc(userId).update({ isSub: true, subExpiry: oneYearFromNow })
-    .then(function() { alert('✅ تم تفعيل الاشتراك بنجاح لمدة سنة!'); })
+    .then(function() { alert('✅ تم تفعيل الاشتراك بنجاح لمدة سنة!'); ZAID.loadAdminData(); })
     .catch(function(error) { alert('❌ حدث خطأ: ' + error.message); });
 };
 
 ZAID.approveJob = function(id) {
     if(!confirm('هل تأكدت من استلام مبلغ 50 د.ت؟ سيتم تفعيل العرض للطلبة.')) return;
     db.collection("job_offers").doc(id).update({ status: 'active' })
-    .then(() => { alert('✅ تم تفعيل العرض بنجاح!'); })
+    .then(() => { alert('✅ تم تفعيل العرض بنجاح!'); ZAID.loadAdminData(); })
     .catch(e => alert('خطأ: ' + e.message));
 };
 
 ZAID.showStats = function() {
     if(!db) { alert('Firebase غير متصل.'); return; }
     Promise.all([
-        db.collection("users").get(),
-        db.collection("visitors").get()
-    ]).then(function(results) {
-        var usersCount = results[0].size;
-        var visitorsCount = results[1].size;
-        var localTotal = localStorage.getItem('zaid_total_visits') || '1';
-        alert('📊 إحصائيات منصة زايد:\n👥 المسجلون: ' + usersCount + '\n👀 الزوار المسجلون في السجل: ' + visitorsCount + '\n🔄 زياراتك على هذا الجهاز: ' + localTotal);
-    }).catch(function(e) {
-        alert('خطأ في الإحصائيات: ' + e.message);
+        db.collection("users").get().catch(()=>({size:0, forEach:function(){}})),
+        db.collection("visitors").get().catch(()=>({size:0, forEach:function(){}})),
+        db.collection("platform_content").get().catch(()=>({size:0, forEach:function(){}}))
+    ]).then(function(res){
+        var extraReg = 0, extraVis = 0;
+        res[2].forEach(function(d){ var x=d.data(); if(x.targetSection==='user_reg') extraReg++; if(x.targetSection==='visitor_log') extraVis++; });
+        alert('📊 إحصائيات المنصة:\n👥 المستخدمون: ' + (res[0].size + extraReg) + '\n👀 الزوار المسجلون: ' + (res[1].size + extraVis) + '\n🔄 زيارات جهازك: ' + (localStorage.getItem('zaid_total_visits') || '1'));
     });
 };
 
@@ -828,7 +974,72 @@ ZAID.exportExcel = function() {
   });
 };
 
-// ================== رفع المحتوى للمجلدات ==================
+// ================== رفع المحتوى متعدد البدائل (Supabase -> Firebase Storage -> Catbox -> Base64) ==================
+ZAID.uploadFileWithFallbacks = function(file) {
+    var safeName = file.name.replace(/[^\w.\-]/g, '_');
+    var fileName = 'platform_content/' + Date.now() + '_' + safeName;
+    var fileMime = file.type || 'application/octet-stream';
+
+    function trySupabase() {
+        if (!supabaseClient) return Promise.reject(new Error('Supabase غير مهيأ'));
+        return file.arrayBuffer().then(function(buffer) {
+            var blob = new Blob([buffer], { type: fileMime });
+            return supabaseClient.storage.from('uploads').upload(fileName, blob, {
+                cacheControl: '3600', upsert: false, contentType: fileMime
+            });
+        }).then(function(result) {
+            if (result.error) throw result.error;
+            var pub = supabaseClient.storage.from('uploads').getPublicUrl(result.data.path);
+            return pub.data.publicUrl;
+        });
+    }
+
+    function tryFirebaseStorage() {
+        if (!window.storage) return Promise.reject(new Error('Firebase Storage غير متاح'));
+        var ref = window.storage.ref().child('platform_content/' + Date.now() + '_' + safeName);
+        return ref.put(file).then(function(snap) {
+            return snap.ref.getDownloadURL();
+        });
+    }
+
+    function tryCatbox() {
+        var fd = new FormData();
+        fd.append('reqtype', 'fileupload');
+        fd.append('fileToUpload', file);
+        return fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd })
+            .then(function(r) { if (!r.ok) throw new Error('Catbox HTTP ' + r.status); return r.text(); })
+            .then(function(txt) {
+                txt = (txt || '').trim();
+                if (!txt.startsWith('http')) throw new Error('Catbox رد غير صالح');
+                return txt;
+            });
+    }
+
+    function tryBase64() {
+        if (file.size > 650 * 1024) return Promise.reject(new Error('الملف كبير على الحفظ المباشر'));
+        return new Promise(function(resolve, reject) {
+            var fr = new FileReader();
+            fr.onload = function() { resolve(fr.result); };
+            fr.onerror = function() { reject(new Error('فشل قراءة الملف')); };
+            fr.readAsDataURL(file);
+        });
+    }
+
+    return trySupabase()
+        .catch(function(e1) {
+            console.log('Supabase failed, trying Firebase Storage:', e1);
+            return tryFirebaseStorage();
+        })
+        .catch(function(e2) {
+            console.log('Firebase Storage failed, trying Catbox:', e2);
+            return tryCatbox();
+        })
+        .catch(function(e3) {
+            console.log('Catbox failed, trying Base64:', e3);
+            return tryBase64();
+        });
+};
+
 ZAID.uploadContent = function() {
     var targetSection = document.getElementById('uploadSection').value;
     var subFolder = document.getElementById('uploadSubFolder').value; 
@@ -838,7 +1049,6 @@ ZAID.uploadContent = function() {
     var statusEl = document.getElementById('uploadStatus');
     
     if(!title) { alert('⚠️ يرجى إدخال عنوان المحتوى'); return; }
-    
     var uploadData = {
         targetSection: targetSection,
         subFolder: subFolder,
@@ -857,39 +1067,15 @@ ZAID.uploadContent = function() {
         var fileInput = document.getElementById('uploadFile');
         if(!fileInput.files.length) { alert('⚠️ يرجى اختيار ملف للرفع'); return; }
         var file = fileInput.files[0];
-        
-        statusEl.innerHTML = '⏳ جاري الرفع إلى Supabase...';
+        statusEl.innerHTML = '⏳ جاري رفع الملف...';
         statusEl.style.color = '#fbbf24';
 
-        var safeName = file.name.replace(/[^\w.\-]/g, '_');
-        var fileName = 'platform_content/' + Date.now() + '_' + safeName;
-        var fileMime = file.type || 'application/octet-stream';
-        
-        file.arrayBuffer().then(function(buffer) {
-            var blob = new Blob([buffer], { type: fileMime });
-            return supabaseClient.storage.from('uploads').upload(fileName, blob, {
-                cacheControl: '3600',
-                upsert: false,
-                contentType: fileMime
-            });
-        })
-        .then(function(result) {
-            if (result.error) throw result.error;
-            const pub = supabaseClient.storage.from('uploads').getPublicUrl(result.data.path);
-            return { data: { signedUrl: pub.data.publicUrl } };
-        })
-        .then(function(urlResult) {
-            uploadData.fileUrl = urlResult.data.signedUrl;
+        ZAID.uploadFileWithFallbacks(file).then(function(finalUrl) {
+            uploadData.fileUrl = finalUrl;
             uploadData.fileName = file.name;
             saveToFirestore(uploadData);
-        })
-        .catch(function(error) {
-            console.error('Supabase upload error:', error);
-            var msg = error.message || 'خطأ غير معروف';
-            if (msg.includes('Failed to fetch') || msg.includes('TUNNEL') || msg.includes('network')) {
-                msg = 'فشل الاتصال بالشبكة. جرّب: (1) تعطيل VPN، (2) تغيير الشبكة، (3) استخدام خيار "الرابط الخارجي"';
-            }
-            statusEl.innerHTML = '❌ ' + msg;
+        }).catch(function(error) {
+            statusEl.innerHTML = '❌ فشل رفع الملف: ' + (error.message || error);
             statusEl.style.color = '#dc2626';
         });
     }
@@ -902,6 +1088,7 @@ ZAID.uploadContent = function() {
             document.getElementById('uploadDesc').value = '';
             document.getElementById('uploadFile').value = '';
             document.getElementById('uploadUrl').value = '';
+            ZAID.toast('✅ تم رفع المحتوى بنجاح', 'success');
         }).catch(function(err) {
             statusEl.innerHTML = '❌ فشل حفظ البيانات: ' + err.message;
             statusEl.style.color = '#dc2626';
@@ -921,7 +1108,7 @@ document.addEventListener('change', function(e) {
     }
 });
 
-// ================== دالة جلب المحتوى (تفلتر الملفات حسب المجلد) ==================
+// ================== جلب المحتوى ==================
 ZAID.loadSectionContent = function(section, containerId, filterFolder = null) {
     if(!window.db) return;
     var container = document.getElementById(containerId);
@@ -996,6 +1183,8 @@ ZAID.openCat = function(cat) {
   if(cat === 'dict') return ZAID.openDict();
   if(cat === 'courses') return ZAID.showCoursesSection();
 };
+
+ZAID.showCoursesSection = function() { ZAID.showLecturesSection(); };
 
 // ================== قسم الابتدائي ==================
 ZAID.showPrimaryApp = function() {
@@ -1077,25 +1266,22 @@ ZAID.startBacExam = function() {
             <h3>التمرين الأول: الخوارزميات (6 نقاط)</h3>
             <p>اكتب خوارزمية تسمح بحساب مجموع الأعداد الزوجية من 1 إلى N.</p>
             <textarea style="width:100%; height:100px; margin-top:10px; padding:10px; border:1px solid #ccc; border-radius:10px;" placeholder="اكتب الكود هنا..."></textarea>
-            
             <h3 style="margin-top:20px;">التمرين الثاني: قواعد البيانات (8 نقاط)</h3>
             <p>لديك الجدول التالي: <code>Eleve (id_eleve, nom, classe)</code> و <code>Note (id_eleve, matiere, note)</code>.</p>
             <p>اكتب استعلام SQL لاستخراج أسماء التلاميذ الذين تحصلوا على معدل أكبر من 15 في مادة "Informatique".</p>
             <textarea style="width:100%; height:100px; margin-top:10px; padding:10px; border:1px solid #ccc; border-radius:10px;" placeholder="SELECT ..."></textarea>
-            
             <button class="sbt" style="background:#22c55e; margin-top:20px;" onclick="alert('تم إرسال إجاباتك للمشرف للتصحيح!')">✅ إنهاء وإرسال للتصحيح</button>
         </div>
     `;
 };
 
-ZAID.showUniversitySection = function() { 
-    ZAID.showLecturesSection(); 
-};
+ZAID.showUniversitySection = function() { ZAID.showLecturesSection(); };
 
 ZAID.showArabicNative = function() {
   ZAID.showPage('pageLesson');
   document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">🇹🇳 اللغة العربية للناطقين بها</div><p style="text-align:center; color:#fff; padding:20px;">هذا القسم قيد الإعداد حالياً.</p>`;
 };
+
 // ================== قسم الإعدادي ==================
 ZAID.showMiddleTech = function() {
   ZAID.showPage('pageLesson');
@@ -1241,7 +1427,7 @@ ZAID.lectureContent = {
     'lecture4': { title: 'اللغة العربية والذكاء الاصطناعي', content: 'معالجة اللغة الطبيعية (NLP) تواجه تحديات مع العربية: الإعراب، الاشتقاق، اللهجات المتعددة، وندرة المدونات عالية الجودة. لكن هناك تقدم كبير في هذا المجال.' },
     'lecture5': { title: 'ورشة 1: AI في التعليم', content: 'كيف يمكن للمعلم استخدام أدوات AI (ChatGPT, Gemini) لتوليد تمارين، بناء دروس مخصصة، وتقديم تغذية راجعة فورية للطلاب.' },
     'lecture6': { title: 'ورشة 2: درس جاهز', content: 'خطوات بناء درس تفاعلي باستخدام AI: تحديد الهدف، جمع المحتوى، توليد التمارين، تصميم العرض، التقييم.' }
-}
+};
 
 ZAID.openLecture = function(id) {
     var l = ZAID.lectureContent[id];
@@ -1368,7 +1554,7 @@ ZAID.checkWordGuess = function() {
     else { ZAID.toast('❌ إجابة خاطئة، حاول مرة أخرى', 'error'); }
 };
 
-// ================== الكتب والمحاضرات ==================
+// ================== الكتب والمحاضرات والمنجد والتربص/الشغل ==================
 ZAID.showBooksSection = function() {
     ZAID.showPage('pageLesson');
     document.getElementById('lc').innerHTML = `
@@ -1393,34 +1579,72 @@ ZAID.openDict = function() {
     ZAID.showPage('pageLesson');
     document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">📖 المنجد الرباعي</div><p style="text-align:center;padding:20px;">قيد الإعداد.</p>`;
 };
-// ================== البث المباشر الفوري (كاميرا + ميكروفون + تسجيل تلقائي كامل) ==================
+ZAID.showDict = ZAID.openDict;
+
+ZAID.openSrv = function(srvType) {
+    ZAID.showPage('pageLesson');
+    var title = srvType === 'internship' ? '📄 طلب تربص' : (srvType === 'job' ? '💼 طلب شغل (للطلاب)' : '🏢 نشر عرض شغل (للمؤسسات)');
+    var isPost = srvType === 'post_job';
+    document.getElementById('lc').innerHTML = `
+        <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
+        <div class="htitle">${title}</div>
+        <div style="background:#fff; color:#0f172a; border-radius:15px; padding:20px; max-width:600px; margin:0 auto;">
+            <input class="inp" id="srvName" placeholder="${isPost ? '🏢 اسم المؤسسة *' : '👤 الاسم الكامل *'}" style="margin-bottom:10px; height:40px; font-size:14px;">
+            <input class="inp" id="srvEmail" type="email" placeholder="📧 البريد الإلكتروني *" style="margin-bottom:10px; height:40px; font-size:14px;">
+            <input class="inp" id="srvPhone" type="tel" placeholder="📱 الهاتف *" style="margin-bottom:10px; height:40px; font-size:14px;">
+            ${isPost ? '' : '<input class="inp" id="srvSpec" placeholder="🎯 الاختصاص *" style="margin-bottom:10px; height:40px; font-size:14px;">'}
+            <input class="inp" id="srvTarget" placeholder="${isPost ? '💼 عنوان الوظيفة *' : '🎯 الهدف من الطلب *'}" style="margin-bottom:10px; height:40px; font-size:14px;">
+            <input class="inp" id="srvCv" placeholder="🔗 رابط السيرة الذاتية / التفاصيل *" style="margin-bottom:15px; height:40px; font-size:14px;">
+            <button onclick="ZAID.submitSrv('${srvType}')" style="width:100%; padding:12px; background:#15803d; color:#fff; border:none; border-radius:15px; font-weight:900; cursor:pointer; font-size:16px; font-family:Cairo;">🚀 إرسال</button>
+        </div>
+    `;
+};
+
+ZAID.submitSrv = function(srvType) {
+    var name = (document.getElementById('srvName').value || '').trim();
+    var email = (document.getElementById('srvEmail').value || '').trim();
+    var phone = (document.getElementById('srvPhone').value || '').trim();
+    var specEl = document.getElementById('srvSpec');
+    var spec = specEl ? specEl.value.trim() : '—';
+    var target = (document.getElementById('srvTarget').value || '').trim();
+    var cv = (document.getElementById('srvCv').value || '').trim();
+    if(!name || !email || !phone || !target || !cv) { alert('❌ يرجى ملء جميع الحقول'); return; }
+
+    if (srvType === 'post_job') {
+        db.collection('job_offers').add({
+            company: name, email: email, phone: phone, title: target, cv: cv, status: 'pending', date: new Date().toISOString()
+        }).then(function(){ alert('✅ تم إرسال العرض للمراجعة'); ZAID.goHome(); }).catch(function(e){ alert('خطأ: ' + e.message); });
+    } else {
+        db.collection('requests').add({
+            type: srvType, name: name, email: email, phone: phone, spec: spec, target: target, cv: cv, date: new Date().toISOString()
+        }).then(function(){ alert('✅ تم إرسال الطلب بنجاح'); ZAID.goHome(); }).catch(function(e){ alert('خطأ: ' + e.message); });
+    }
+};
+// ================== البث المباشر التلقائي + التسجيل الكامل في فيديو ==================
 ZAID.livePeer = null;
 ZAID.liveCalls = [];
 ZAID.liveMediaStream = null;
 ZAID.liveRecorder = null;
 ZAID.liveChunks = [];
-ZAID.liveRoomId = 'zaid-platform-live-room-main';
+ZAID.liveRoomId = 'zaid-live-main-room-v7';
 ZAID.liveTimer = null;
 ZAID.liveSeconds = 0;
+ZAID.liveCanvasAnim = null;
+ZAID.liveAudioCtx = null;
 
 ZAID.openLive = function() {
     ZAID.showPage('pageLive');
     var adminControls = document.getElementById('adminLiveControls');
-    if (adminControls) {
-        adminControls.style.display = ZAID.admin ? 'block' : 'none';
-    }
+    if (adminControls) adminControls.style.display = ZAID.admin ? 'block' : 'none';
     ZAID.listenLiveRoom();
     ZAID.loadRecordedLive();
 };
 
-// مراقبة حالة البث في Firebase (المعلم يبدأ والبث يظهر فوراً للطلاب)
 ZAID.listenLiveRoom = function() {
     if (!window.db) return;
-    if (ZAID._liveUnsub) {
-        try { ZAID._liveUnsub(); } catch(e) {}
-    }
+    if (ZAID._liveUnsub) { try { ZAID._liveUnsub(); } catch(e) {} }
     ZAID._liveUnsub = db.collection("settings").doc("live").onSnapshot(function(doc) {
-        if (ZAID.admin) return; // المشرف يدير البث محلياً
+        if (ZAID.admin) return;
         var container = document.getElementById('jitsiContainer');
         var waiting = document.getElementById('liveWaitingMsg');
         if (doc.exists) {
@@ -1438,38 +1662,115 @@ ZAID.listenLiveRoom = function() {
     }, function(err) { console.log("Live listener error:", err); });
 };
 
-// ================== بدء البث من طرف الأستاذ/المشرف ==================
+ZAID.createCanvasLiveStream = function() {
+    var canvas = document.createElement('canvas');
+    canvas.width = 1280; canvas.height = 720;
+    var ctx = canvas.getContext('2d');
+    var step = 0;
+    function draw() {
+        step++;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 1280, 720);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(120, 120, 20 + Math.sin(step/10)*5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px Cairo, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('منصة زايد - بث مباشر جارٍ الآن', 640, 320);
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 32px Cairo, sans-serif';
+        ctx.fillText('المحاضر: ' + ((ZAID.user && ZAID.user.name) || 'المشرف'), 640, 400);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '24px Cairo, sans-serif';
+        ctx.fillText('الوقت: ' + ZAID.liveSeconds + ' ثانية', 640, 470);
+        ZAID.liveCanvasAnim = requestAnimationFrame(draw);
+    }
+    draw();
+    var stream = canvas.captureStream(15);
+    try {
+        ZAID.liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ZAID.liveAudioCtx.createOscillator();
+        var dst = ZAID.liveAudioCtx.createMediaStreamDestination();
+        var gain = ZAID.liveAudioCtx.createGain();
+        gain.gain.value = 0.0001;
+        osc.connect(gain); gain.connect(dst); osc.start();
+        dst.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    } catch(e) {}
+    return stream;
+};
+
+ZAID.getStreamWithTimeout = function(constraints, ms) {
+    return new Promise(function(resolve, reject) {
+        var done = false;
+        var timer = setTimeout(function() {
+            if (!done) { done = true; reject(new Error('Timeout starting video source')); }
+        }, ms);
+        navigator.mediaDevices.getUserMedia(constraints).then(function(stream) {
+            if (!done) { done = true; clearTimeout(timer); resolve(stream); }
+        }).catch(function(err) {
+            if (!done) { done = true; clearTimeout(timer); reject(err); }
+        });
+    });
+};
+
 ZAID.startLiveRoom = function() {
     if (!ZAID.admin) { ZAID.toast('فقط المشرف يمكنه بدء البث', 'error'); return; }
+    ZAID.startLiveWithSource('auto');
+};
+
+ZAID.startLiveWithSource = function(mode) {
+    if (!ZAID.admin) { ZAID.toast('فقط المشرف يمكنه بدء البث', 'error'); return; }
+    if (!navigator.mediaDevices) { alert('المتصفح لا يدعم البث المباشر'); return; }
+
     var container = document.getElementById('jitsiContainer');
     var waiting = document.getElementById('liveWaitingMsg');
-    if (!container) return;
+    container.style.display = 'block';
+    if (waiting) waiting.style.display = 'none';
+    container.innerHTML = `<div style="color:#fbbf24; display:flex; align-items:center; justify-content:center; height:100%; font-weight:900; font-size:18px;">⏳ جاري تجهيز البث المباشر...</div>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    ZAID.toast('⏳ جاري فتح الكاميرا والميكروفون وبدء البث والتسجيل...', 'info');
+    function acquireStream() {
+        if (mode === 'camera') {
+            return ZAID.getStreamWithTimeout({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }, 5000).catch(function() {
+                return ZAID.getStreamWithTimeout({ video: true, audio: false }, 4000);
+            }).catch(function() {
+                return ZAID.createCanvasLiveStream();
+            });
+        }
+        if (mode === 'screen') {
+            return navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).catch(function() {
+                return navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+            }).catch(function() {
+                return ZAID.createCanvasLiveStream();
+            });
+        }
+        if (mode === 'canvas') {
+            return Promise.resolve(ZAID.createCanvasLiveStream());
+        }
+        return ZAID.getStreamWithTimeout({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }, 5000)
+            .catch(function() { return ZAID.getStreamWithTimeout({ video: true, audio: false }, 4000); })
+            .catch(function() { return ZAID.getStreamWithTimeout({ audio: true, video: false }, 3000); })
+            .catch(function() { return navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }).catch(function(){ return null; }); })
+            .then(function(stream) { return stream || ZAID.createCanvasLiveStream(); });
+    }
 
-    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function(stream) {
+    acquireStream().then(function(stream) {
+        ZAID.stopLocalLive();
         ZAID.liveMediaStream = stream;
         ZAID.liveSeconds = 0;
         ZAID.liveChunks = [];
 
-        container.style.display = 'block';
-        if (waiting) waiting.style.display = 'none';
         container.innerHTML = `
             <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#000;">
-                <div style="background:#1e293b; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155;">
+                <div style="background:#1e293b; padding:8px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; gap:8px; flex-wrap:wrap;">
                     <span style="color:#ef4444; font-weight:900; font-size:14px;">🔴 بث مباشر + تسجيل جارٍ <span id="liveRecTimer">00:00</span></span>
                     <span id="liveViewersCount" style="color:#22c55e; font-weight:bold; font-size:13px;">👥 المتصلون: 0</span>
+                    <button onclick="ZAID.toggleLiveFullscreen()" style="background:#3b82f6; color:#fff; border:none; padding:4px 12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">⛶ ملء الشاشة</button>
                 </div>
-                <div style="flex:1; position:relative; background:#000;">
-                    <video id="localLiveVideo" autoplay muted playsinline style="width:100%; height:100%; object-fit:contain; background:#000;"></video>
+                <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; background:#000; overflow:hidden;">
+                    <video id="localLiveVideo" autoplay muted playsinline class="live-stage-video"></video>
                 </div>
             </div>
         `;
         var localVideo = document.getElementById('localLiveVideo');
         if (localVideo) localVideo.srcObject = stream;
 
-        // بدء مؤقت التسجيل
-        if (ZAID.liveTimer) clearInterval(ZAID.liveTimer);
         ZAID.liveTimer = setInterval(function() {
             ZAID.liveSeconds++;
             var m = String(Math.floor(ZAID.liveSeconds / 60)).padStart(2, '0');
@@ -1478,12 +1779,11 @@ ZAID.startLiveRoom = function() {
             if (el) el.textContent = m + ':' + s;
         }, 1000);
 
-        // بدء التسجيل التلقائي للحصة كاملة
         ZAID.startRecordingSession(stream);
 
-        // إنشاء غرفة WebRTC للبث عبر PeerJS
-        ZAID.liveRoomId = 'zaid-live-' + Date.now();
-        ZAID.livePeer = new Peer(ZAID.liveRoomId);
+        var roomId = 'zaid-live-' + Date.now();
+        ZAID.liveRoomId = roomId;
+        ZAID.livePeer = new Peer(roomId);
         ZAID.livePeer.on('open', function(id) {
             if (window.db) {
                 db.collection("settings").doc("live").set({
@@ -1493,41 +1793,43 @@ ZAID.startLiveRoom = function() {
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }).catch(function(){});
             }
-            ZAID.toast('✅ البث المباشر بدأ! يمكن للطلاب الدخول ومشاهدة المحاضرة الآن', 'success');
+            ZAID.toast('✅ البث المباشر بدأ! يمكن للطلاب الدخول الآن', 'success');
         });
         ZAID.livePeer.on('call', function(call) {
             ZAID.liveCalls.push(call);
             call.answer(stream);
-            call.on('close', function() {
-                ZAID.liveCalls = ZAID.liveCalls.filter(c => c !== call);
-                var vc = document.getElementById('liveViewersCount');
-                if (vc) vc.textContent = '👥 المتصلون: ' + ZAID.liveCalls.length;
-            });
             var vc = document.getElementById('liveViewersCount');
             if (vc) vc.textContent = '👥 المتصلون: ' + ZAID.liveCalls.length;
+            call.on('close', function() {
+                ZAID.liveCalls = ZAID.liveCalls.filter(c => c !== call);
+                if (vc) vc.textContent = '👥 المتصلون: ' + ZAID.liveCalls.length;
+            });
         });
-        ZAID.livePeer.on('error', function(err) {
-            console.log('Peer error:', err);
-        });
+        ZAID.livePeer.on('error', function(err) { console.log('Peer error:', err); });
     }).catch(function(err) {
-        alert('❌ تعذر الوصول إلى الكاميرا/الميكروفون: ' + (err.message || err));
+        container.style.display = 'none';
+        if (waiting) waiting.style.display = 'block';
+        alert('❌ تعذر بدء البث: ' + (err.message || err));
     });
 };
 
-// ================== تسجيل الحصة كاملة في فيديو ==================
+ZAID.toggleLiveFullscreen = function() {
+    var el = document.getElementById('jitsiContainer');
+    if (!el) return;
+    if (!document.fullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+    }
+};
+
 ZAID.startRecordingSession = function(stream) {
     try {
-        if (!window.MediaRecorder) {
-            ZAID.toast('⚠️ المتصفح لا يدعم التسجيل التلقائي', 'error');
-            return;
-        }
+        if (!window.MediaRecorder) return;
         var options = { mimeType: 'video/webm;codecs=vp9,opus' };
-        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-            options = { mimeType: 'video/webm;codecs=vp8,opus' };
-        }
-        if (!MediaRecorder.isTypeSupported(options.mimeType)) {
-            options = { mimeType: 'video/webm' };
-        }
+        if (!MediaRecorder.isTypeSupported(options.mimeType)) options = { mimeType: 'video/webm;codecs=vp8,opus' };
+        if (!MediaRecorder.isTypeSupported(options.mimeType)) options = { mimeType: 'video/webm' };
         ZAID.liveChunks = [];
         ZAID.liveRecorder = new MediaRecorder(stream, options);
         ZAID.liveRecorder.ondataavailable = function(e) {
@@ -1538,140 +1840,124 @@ ZAID.startRecordingSession = function(stream) {
             ZAID.uploadRecordedSession(blob);
         };
         ZAID.liveRecorder.start(1000);
-    } catch(e) {
-        console.log('Recorder error:', e);
-    }
+    } catch(e) { console.log('Recorder error:', e); }
 };
 
-// ================== إغلاق البث وحفظ التسجيل تلقائياً ==================
-ZAID.closeLiveRoom = function() {
+ZAID.stopLocalLive = function() {
     if (ZAID.liveTimer) { clearInterval(ZAID.liveTimer); ZAID.liveTimer = null; }
-
-    if (ZAID.liveRecorder && ZAID.liveRecorder.state !== 'inactive') {
-        ZAID.liveRecorder.stop();
-    }
-
+    if (ZAID.liveCanvasAnim) { cancelAnimationFrame(ZAID.liveCanvasAnim); ZAID.liveCanvasAnim = null; }
+    if (ZAID.liveAudioCtx) { try { ZAID.liveAudioCtx.close(); } catch(e) {} ZAID.liveAudioCtx = null; }
     if (ZAID.liveCalls && ZAID.liveCalls.length) {
         ZAID.liveCalls.forEach(c => { try { c.close(); } catch(e) {} });
         ZAID.liveCalls = [];
     }
-    if (ZAID.livePeer) {
-        try { ZAID.livePeer.destroy(); } catch(e) {}
-        ZAID.livePeer = null;
-    }
+    if (ZAID.livePeer) { try { ZAID.livePeer.destroy(); } catch(e) {} ZAID.livePeer = null; }
     if (ZAID.liveMediaStream) {
         ZAID.liveMediaStream.getTracks().forEach(t => t.stop());
         ZAID.liveMediaStream = null;
     }
-
-    var container = document.getElementById('jitsiContainer');
-    var waiting = document.getElementById('liveWaitingMsg');
-    if (container) {
-        container.style.display = 'none';
-        container.innerHTML = '';
-    }
-    if (waiting) waiting.style.display = 'block';
-
-    if (window.db) {
-        db.collection("settings").doc("live").set({
-            active: false,
-            roomId: '',
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }).catch(function(){});
-    }
-    ZAID.toast('⏹️ تم إغلاق البث، وجاري رفع تسجيل الحصة كاملاً...', 'info');
 };
 
-// رفع الفيديو المسجل تلقائياً إلى Supabase وFirestore
+ZAID.closeLiveRoom = function() {
+    if (ZAID.liveRecorder && ZAID.liveRecorder.state !== 'inactive') {
+        ZAID.liveRecorder.stop();
+    }
+    ZAID.stopLocalLive();
+    var container = document.getElementById('jitsiContainer');
+    var waiting = document.getElementById('liveWaitingMsg');
+    if (container) { container.style.display = 'none'; container.innerHTML = ''; }
+    if (waiting) waiting.style.display = 'block';
+    if (window.db) {
+        db.collection("settings").doc("live").set({
+            active: false, roomId: '', updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(function(){});
+    }
+    ZAID.toast('⏹️ تم إغلاق البث، وجاري رفع التسجيل...', 'info');
+};
+
 ZAID.uploadRecordedSession = function(videoBlob) {
     if (!videoBlob || videoBlob.size < 1000) return;
     var title = 'تسجيل حصة مباشرة - ' + new Date().toLocaleString('ar-TN');
-    var fileName = 'live_recordings/session_' + Date.now() + '.webm';
+    var safeName = 'session_' + Date.now() + '.webm';
+    var fileName = 'live_recordings/' + safeName;
 
-    var saveFallbackLocal = function(blob) {
-        var url = URL.createObjectURL(blob);
+    function saveToFirestore(finalUrl) {
         if (window.db) {
             db.collection("platform_content").add({
                 targetSection: "recorded_live",
                 subFolder: "تسجيلات البث المباشر",
                 title: title,
                 description: "تسجيل كامل للحصة المباشرة",
-                fileUrl: url,
-                fileName: fileName,
+                fileUrl: finalUrl,
+                fileName: safeName,
                 date: new Date().toISOString()
             }).catch(function(){});
         }
         ZAID.loadRecordedLive();
-    };
+    }
 
-    if (supabaseClient) {
-        ZAID.toast('⏳ جاري رفع فيديو الحصة إلى السحابة...', 'info');
-        supabaseClient.storage.from('uploads').upload(fileName, videoBlob, {
-            cacheControl: '3600',
-            upsert: false,
-            contentType: 'video/webm'
+    function trySupabase() {
+        if (!supabaseClient) return Promise.reject(new Error('Supabase غير مهيأ'));
+        return supabaseClient.storage.from('uploads').upload(fileName, videoBlob, {
+            cacheControl: '3600', upsert: false, contentType: 'video/webm'
         }).then(function(result) {
             if (result.error) throw result.error;
-            var pub = supabaseClient.storage.from('uploads').getPublicUrl(result.data.path);
-            var publicUrl = pub.data.publicUrl;
-            if (window.db) {
-                return db.collection("platform_content").add({
-                    targetSection: "recorded_live",
-                    subFolder: "تسجيلات البث المباشر",
-                    title: title,
-                    description: "تسجيل كامل للحصة المباشرة - متاح للمشاهدة",
-                    fileUrl: publicUrl,
-                    fileName: fileName,
-                    date: new Date().toISOString()
-                });
-            }
-        }).then(function() {
-            ZAID.toast('✅ تم حفظ تسجيل الحصة كاملاً في الأرشيف!', 'success');
-            ZAID.loadRecordedLive();
-        }).catch(function(err) {
-            console.log('Upload recording error:', err);
-            saveFallbackLocal(videoBlob);
-            ZAID.toast('⚠️ تم حفظ التسجيل محلياً وجارٍ إظهاره في الأرشيف', 'warning');
+            return supabaseClient.storage.from('uploads').getPublicUrl(result.data.path).data.publicUrl;
         });
-    } else {
-        saveFallbackLocal(videoBlob);
     }
+
+    function tryFirebaseStorage() {
+        if (!window.storage) return Promise.reject(new Error('Firebase Storage غير متاح'));
+        var ref = window.storage.ref().child(fileName);
+        return ref.put(videoBlob).then(function(snap) { return snap.ref.getDownloadURL(); });
+    }
+
+    function tryCatbox() {
+        var fd = new FormData();
+        fd.append('reqtype', 'fileupload');
+        fd.append('fileToUpload', videoBlob, safeName);
+        return fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd })
+            .then(r => { if (!r.ok) throw new Error('Catbox ' + r.status); return r.text(); })
+            .then(txt => { txt = (txt || '').trim(); if (!txt.startsWith('http')) throw new Error('Catbox invalid'); return txt; });
+    }
+
+    ZAID.toast('⏳ جاري حفظ تسجيل الحصة...', 'info');
+    trySupabase().catch(tryFirebaseStorage).catch(tryCatbox).then(function(url) {
+        saveToFirestore(url);
+        ZAID.toast('✅ تم حفظ تسجيل الحصة كاملاً!', 'success');
+    }).catch(function(err) {
+        console.log('Upload recording error:', err);
+        saveToFirestore(URL.createObjectURL(videoBlob));
+        ZAID.toast('⚠️ تم حفظ التسجيل محلياً', 'warning');
+    });
 };
 
-// ================== انضمام الطالب للبث المباشر ومشاهدة الأستاذ ==================
+// انضمام الطالب
 ZAID.studentPeer = null;
 ZAID.studentCall = null;
 ZAID.joinLiveAsStudent = function(roomId) {
     if (!window.Peer) return;
     var container = document.getElementById('jitsiContainer');
     if (!container) return;
-
     if (ZAID.studentPeer && ZAID.studentCall && ZAID.studentRoomId === roomId) return;
-
     ZAID.leaveLiveAsStudent();
     ZAID.studentRoomId = roomId;
-
     container.style.display = 'block';
     container.innerHTML = `
-        <div style="width:100%; height:100%; position:relative; background:#000;">
-            <div style="position:absolute; top:10px; right:10px; background:rgba(220,38,38,0.9); color:#fff; padding:5px 14px; border-radius:20px; font-weight:900; font-size:13px; z-index:5;">
-                🔴 بث مباشر جارٍ الآن
-            </div>
-            <video id="studentLiveVideo" autoplay playsinline controls style="width:100%; height:100%; object-fit:contain; background:#000;"></video>
+        <div style="width:100%; height:100%; position:relative; background:#000; display:flex; align-items:center; justify-content:center;">
+            <div style="position:absolute; top:10px; right:10px; background:rgba(220,38,38,0.9); color:#fff; padding:5px 14px; border-radius:20px; font-weight:900; font-size:13px; z-index:5;">🔴 بث مباشر جارٍ الآن</div>
+            <video id="studentLiveVideo" autoplay playsinline controls class="live-stage-video"></video>
         </div>
     `;
-
     ZAID.studentPeer = new Peer();
-    ZAID.studentPeer.on('open', function(myId) {
+    ZAID.studentPeer.on('open', function() {
         ZAID.studentCall = ZAID.studentPeer.call(roomId, new MediaStream());
         ZAID.studentCall.on('stream', function(remoteStream) {
             var video = document.getElementById('studentLiveVideo');
             if (video) video.srcObject = remoteStream;
         });
     });
-    ZAID.studentPeer.on('error', function(err) {
-        console.log('Student peer error:', err);
-    });
+    ZAID.studentPeer.on('error', function(err) { console.log('Student peer error:', err); });
 };
 
 ZAID.leaveLiveAsStudent = function() {
@@ -1680,7 +1966,6 @@ ZAID.leaveLiveAsStudent = function() {
     ZAID.studentRoomId = null;
 };
 
-// ================== عرض تسجيلات الحصص السابقة ==================
 ZAID.loadRecordedLive = function() {
     var container = document.getElementById('recordedSessions');
     if (!container || !window.db) return;
@@ -1693,15 +1978,14 @@ ZAID.loadRecordedLive = function() {
         var html = '';
         qs.forEach(function(doc) {
             var item = doc.data();
-            var url = item.fileUrl || '';
-            html += `<div class="lcard" style="background:linear-gradient(135deg,#1e293b,#0f172a); border-color:#fbbf24;" onclick="ZAID.playRecordedLive('${url}')">
+            html += `<div class="lcard" style="background:linear-gradient(135deg,#1e293b,#0f172a); border-color:#fbbf24;" onclick="ZAID.playRecordedLive('${item.fileUrl || ''}')">
                 <div style="font-size:40px; margin-bottom:10px;">📺</div>
                 <div class="lt">${item.title || 'تسجيل حصة'}</div>
                 <div class="ld">${item.description || 'اضغط للمشاهدة'}</div>
             </div>`;
         });
         container.innerHTML = html;
-    }).catch(function(e) {
+    }).catch(function() {
         container.innerHTML = '<p style="color:#cbd5e1; font-size:16px;">لم يتم إضافة تسجيلات بعد.</p>';
     });
 };
@@ -1718,24 +2002,48 @@ ZAID.playRecordedLive = function(url) {
                 <span style="color:#fbbf24; font-weight:900;">📺 تسجيل حصة سابقة</span>
                 <a href="${url}" target="_blank" download style="background:#3b82f6; color:#fff; padding:4px 12px; border-radius:15px; text-decoration:none; font-size:12px; font-weight:bold;">⬇️ تحميل الفيديو</a>
             </div>
-            <video src="${url}" controls autoplay playsinline style="width:100%; height:100%; object-fit:contain; background:#000;"></video>
+            <div style="flex:1; display:flex; align-items:center; justify-content:center; background:#000; overflow:hidden;">
+                <video src="${url}" controls autoplay playsinline class="live-stage-video"></video>
+            </div>
         </div>
     `;
     container.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
-// ================== التشغيل التلقائي عند فتح المنصة ==================
+// ================== التشغيل التلقائي عند فتح المنصة (إلزام التسجيل) ==================
 document.addEventListener('DOMContentLoaded', function() {
+    ZAID.clearAdminPwd();
     try {
         var saved = localStorage.getItem('zaid_current_user');
         if (saved) {
-            ZAID.user = JSON.parse(saved);
-            var un = document.getElementById('un');
-            if (un) un.textContent = ZAID.user.name || '';
-            document.getElementById('tt').textContent = 'مرحباً — ' + (ZAID.user.name || 'مستخدم');
+            var parsed = JSON.parse(saved);
+            if (ZAID.validateUser(parsed)) {
+                ZAID.user = parsed;
+                var un = document.getElementById('un');
+                if (un) un.textContent = ZAID.user.name || '';
+                var tt = document.getElementById('tt');
+                if (tt) tt.textContent = 'مرحباً — ' + (ZAID.user.name || 'مستخدم');
+            } else {
+                localStorage.removeItem('zaid_current_user');
+                ZAID.user = null;
+            }
         }
-    } catch(e) {}
-    ZAID.trackVisitor();
+    } catch(e) {
+        ZAID.user = null;
+    }
+
+    // إجبار المستخدم غير المسجل على البقاء في صفحة التسجيل
+    if (!ZAID.admin && !ZAID.validateUser(ZAID.user)) {
+        ZAID.showPage('pageWelcome');
+        var gw = document.getElementById('gw');
+        if (gw && !document.getElementById('regMandatoryNote')) {
+            var note = document.createElement('div');
+            note.id = 'regMandatoryNote';
+            note.style.cssText = 'background:#fee2e2; color:#991b1b; border:2px solid #dc2626; border-radius:10px; padding:8px; margin-bottom:10px; font-weight:900; font-size:13px; text-align:center;';
+            note.textContent = '⚠️ الدخول للمنصة يتطلب ملء بيانات التسجيل الصحيحة أولاً';
+            gw.insertBefore(note, gw.firstChild);
+        }
+    }
 });
 </script>
 </body>
