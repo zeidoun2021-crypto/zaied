@@ -144,6 +144,8 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 .tabs-app{display:flex;gap:10px;margin-bottom:20px;justify-content:center;flex-wrap:wrap;}
 .tab-btn-app{padding:10px 25px;border-radius:40px;color:white;cursor:pointer;border:2px solid transparent;font-weight:900;font-family:Cairo;font-size:14px;transition:0.3s;}
 .tab-btn-app:hover{transform:scale(1.05);}
+.tab-content-app{display:none;}
+.tab-content-app.active-tab{display:block;}
 .dict-box{background:#0f172a;border:2px solid #facc15;border-radius:20px;padding:20px;margin:15px 0;}
 .dict-box input{font-family:Cairo;font-size:15px;}
 .dict-word-card{background:#1e293b;margin-bottom:15px;padding:15px;border-radius:15px;border-right:4px solid #facc15;transition:0.2s;}
@@ -344,6 +346,11 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
             <div id="adminLiveControls" style="display:none; background:#1e293b; padding:15px; border-radius:15px; margin-bottom:15px; border:2px solid #fbbf24;">
                 <h3 style="color:#fbbf24; margin-bottom:10px; font-size:18px;">👨‍🏫 إدارة البث (للمشرف فقط)</h3>
                 <p style="color:#cbd5e1; font-size:14px; margin-bottom:10px;">اضغط «▶️ بدء البث» ليبدأ فوراً بالكاميرا أو مشاركة الشاشة أو السبورة الافتراضية مع تسجيل الحصة كاملة تلقائياً.</p>
+                <div style="background:#0f172a; border:2px solid #22c55e; border-radius:10px; padding:10px; margin-bottom:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <span style="color:#22c55e; font-weight:900; font-size:13px;">🔗 الرابط الدائم للبث للمتابعين:</span>
+                    <input type="text" id="permanentLiveLink" value="https://zeidoun2021-crypto.github.io/zaied/#live" readonly style="flex:1; min-width:200px; padding:6px 10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fbbf24; font-weight:bold; font-size:13px; text-align:center;">
+                    <button onclick="ZAID.copyLiveLink()" style="background:#22c55e; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">📋 نسخ الرابط</button>
+                </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <input type="text" id="ytLiveUrl" value="البث المباشر التلقائي جاهز - لا يحتاج رابط" readonly style="flex:1; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#22c55e; font-size:14px; text-align:center; font-weight:bold;">
                     <button onclick="ZAID.startLiveRoom()" style="background:#22c55e; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">▶️ بدء البث</button>
@@ -354,7 +361,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
                     <button onclick="ZAID.startLiveWithSource('screen')" style="background:#8b5cf6; color:#fff; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">🖥️ مشاركة الشاشة</button>
                     <button onclick="ZAID.startLiveWithSource('canvas')" style="background:#f59e0b; color:#000; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">📝 سبورة مباشرة</button>
                 </div>
-                <p style="color:#94a3b8; font-size:12px; margin-top:10px;">💡 يتم حفظ تسجيل الحصة تلقائياً في «تسجيلات الحصص السابقة» بعد إغلاق البث.</p>
+                <p style="color:#94a3b8; font-size:12px; margin-top:10px;">💡 يتم حفظ تسجيل الحصة تلقائياً في جهازك وفي «تسجيلات الحصص السابقة» بعد إغلاق البث.</p>
             </div>
 
             <!-- شاشة العرض -->
@@ -448,12 +455,14 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
   </div>
 </div>
 <script>
-console.log('ZAID PLATFORM VERSION 2026-FINAL-V7');
+console.log('ZAID PLATFORM VERSION 2026-FINAL-V9-COMPLETE');
 window.ZAID = window.ZAID || {};
 ZAID.ADMIN = '012345';
 ZAID.selectedCat = 'طفل';
 ZAID.user = null;
 ZAID.admin = false;
+ZAID.PERMANENT_LIVE_ROOM_ID = 'zaid-permanent-live-21655335477';
+ZAID.PERMANENT_LIVE_URL = 'https://zeidoun2021-crypto.github.io/zaied/#live';
 
 // ================== إعدادات Firebase ==================
 const firebaseConfig = { 
@@ -486,6 +495,59 @@ try {
     console.log("Supabase init error", e);
 }
 
+// ================== قاعدة IndexedDB لحفظ تسجيلات البث المباشر محلياً بشكل دائم ==================
+ZAID.openMediaDB = function() {
+    return new Promise(function(resolve, reject) {
+        try {
+            var req = indexedDB.open('ZAIDMediaDB', 1);
+            req.onupgradeneeded = function(e) {
+                var idb = e.target.result;
+                if (!idb.objectStoreNames.contains('recordings')) {
+                    idb.createObjectStore('recordings', { keyPath: 'id' });
+                }
+            };
+            req.onsuccess = function(e) { resolve(e.target.result); };
+            req.onerror = function(e) { reject(e.error); };
+        } catch(e) { reject(e); }
+    });
+};
+
+ZAID.saveRecordingToIDB = function(id, blob, meta) {
+    return ZAID.openMediaDB().then(function(idb) {
+        return new Promise(function(resolve, reject) {
+            var tx = idb.transaction('recordings', 'readwrite');
+            var store = tx.objectStore('recordings');
+            store.put({ id: id, blob: blob, meta: meta });
+            tx.oncomplete = function() { resolve(true); };
+            tx.onerror = function(e) { reject(e); };
+        });
+    });
+};
+
+ZAID.getAllRecordingsFromIDB = function() {
+    return ZAID.openMediaDB().then(function(idb) {
+        return new Promise(function(resolve, reject) {
+            var tx = idb.transaction('recordings', 'readonly');
+            var store = tx.objectStore('recordings');
+            var req = store.getAll();
+            req.onsuccess = function() { resolve(req.result || []); };
+            req.onerror = function(e) { reject(e); };
+        });
+    }).catch(function() { return []; });
+};
+
+ZAID.getRecordingFromIDB = function(id) {
+    return ZAID.openMediaDB().then(function(idb) {
+        return new Promise(function(resolve, reject) {
+            var tx = idb.transaction('recordings', 'readonly');
+            var store = tx.objectStore('recordings');
+            var req = store.get(id);
+            req.onsuccess = function() { resolve(req.result || null); };
+            req.onerror = function(e) { reject(e); };
+        });
+    }).catch(function() { return null; });
+};
+
 // ================== التحقق الإلزامي من صحة بيانات المستخدم ==================
 ZAID.validateUser = function(u) {
     if (!u || typeof u !== 'object') return false;
@@ -507,7 +569,7 @@ ZAID.validateUser = function(u) {
 // ================== تسجيل الزوار (فقط بعد التسجيل ببيانات صحيحة) ==================
 ZAID.trackVisitor = function() {
     try {
-        if (!ZAID.validateUser(ZAID.user)) return; // منع تسجيل أي زائر غير مسجل
+        if (!ZAID.validateUser(ZAID.user)) return;
         var visitorId = localStorage.getItem('zaid_visitor_id');
         if (!visitorId) {
             visitorId = 'u_' + (ZAID.user.uid || Date.now());
@@ -570,7 +632,6 @@ ZAID.trackVisitor = function() {
 
 // ================== التنقل الأساسي مع منع غير المسجلين ==================
 ZAID.showPage = function(id) {
-  // حماية إلزامية: لا يمكن الدخول لأي صفحة بدون تسجيل صحيح أو دخول مشرف
   if (id !== 'pageWelcome' && id !== 'pageAdmin' && !ZAID.admin && !ZAID.validateUser(ZAID.user)) {
       alert('⚠️ يجب ملء استمارة التسجيل ببيانات صحيحة أولاً للدخول إلى المنصة');
       id = 'pageWelcome';
@@ -630,7 +691,7 @@ ZAID.logout = function() {
     `;
     setTimeout(() => { window.open('', '_self', ''); window.close(); }, 500);
 };
-// ================== نافذة ودخول المشرف (مسح كلمة المرور نهائياً + منع Autofill) ==================
+// ================== نافذة ودخول المشرف ==================
 ZAID.clearAdminPwd = function() {
     var pwd = document.getElementById('adminPwd');
     if (pwd) {
@@ -677,7 +738,7 @@ ZAID.checkAdminHtml = function() {
     }
 };
 
-// ================== التسجيل الإلزامي الصارم (لا يقبل أي بيانات ناقصة) ==================
+// ================== التسجيل الإلزامي ==================
 ZAID.register = function() {
   var n = document.getElementById('fn').value.trim();
   var p = document.getElementById('fp').value.trim();
@@ -733,7 +794,12 @@ ZAID.register = function() {
     document.getElementById('tt').textContent = 'مرحباً — ' + n;
     btn.disabled = false; btn.textContent = '🚪 دخول';
     ['fn','fp','fs','fe','fh','fci'].forEach(id => document.getElementById(id).value = '');
-    ZAID.showPage('pageHome');
+    ZAID.trackVisitor();
+    if (window.location.hash === '#live') {
+        ZAID.openLive();
+    } else {
+        ZAID.showPage('pageHome');
+    }
     ZAID.toast('✅ تم التسجيل بنجاح! مرحباً بك في منصة زايد', 'success');
   }
 
@@ -974,49 +1040,39 @@ ZAID.exportExcel = function() {
   });
 };
 
-// ================== رفع المحتوى متعدد البدائل (Supabase -> Firebase Storage -> Catbox -> Base64) ==================
+// ================== رفع المحتوى متعدد البدائل ==================
 ZAID.uploadFileWithFallbacks = function(file) {
     var safeName = file.name.replace(/[^\w.\-]/g, '_');
     var fileName = 'platform_content/' + Date.now() + '_' + safeName;
     var fileMime = file.type || 'application/octet-stream';
 
-    function trySupabase() {
+    function trySupabaseBucket(bucket) {
         if (!supabaseClient) return Promise.reject(new Error('Supabase غير مهيأ'));
         return file.arrayBuffer().then(function(buffer) {
             var blob = new Blob([buffer], { type: fileMime });
-            return supabaseClient.storage.from('uploads').upload(fileName, blob, {
+            return supabaseClient.storage.from(bucket).upload(fileName, blob, {
                 cacheControl: '3600', upsert: false, contentType: fileMime
             });
         }).then(function(result) {
             if (result.error) throw result.error;
-            var pub = supabaseClient.storage.from('uploads').getPublicUrl(result.data.path);
-            return pub.data.publicUrl;
+            return supabaseClient.storage.from(bucket).getPublicUrl(result.data.path).data.publicUrl;
         });
+    }
+
+    function trySupabase() {
+        return trySupabaseBucket('uploads')
+            .catch(function(){ return trySupabaseBucket('public'); })
+            .catch(function(){ return trySupabaseBucket('files'); });
     }
 
     function tryFirebaseStorage() {
         if (!window.storage) return Promise.reject(new Error('Firebase Storage غير متاح'));
         var ref = window.storage.ref().child('platform_content/' + Date.now() + '_' + safeName);
-        return ref.put(file).then(function(snap) {
-            return snap.ref.getDownloadURL();
-        });
-    }
-
-    function tryCatbox() {
-        var fd = new FormData();
-        fd.append('reqtype', 'fileupload');
-        fd.append('fileToUpload', file);
-        return fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd })
-            .then(function(r) { if (!r.ok) throw new Error('Catbox HTTP ' + r.status); return r.text(); })
-            .then(function(txt) {
-                txt = (txt || '').trim();
-                if (!txt.startsWith('http')) throw new Error('Catbox رد غير صالح');
-                return txt;
-            });
+        return ref.put(file).then(function(snap) { return snap.ref.getDownloadURL(); });
     }
 
     function tryBase64() {
-        if (file.size > 650 * 1024) return Promise.reject(new Error('الملف كبير على الحفظ المباشر'));
+        if (file.size > 1500 * 1024) return Promise.reject(new Error('الملف كبير على الحفظ المباشر (الحد 1.5MB)'));
         return new Promise(function(resolve, reject) {
             var fr = new FileReader();
             fr.onload = function() { resolve(fr.result); };
@@ -1031,11 +1087,7 @@ ZAID.uploadFileWithFallbacks = function(file) {
             return tryFirebaseStorage();
         })
         .catch(function(e2) {
-            console.log('Firebase Storage failed, trying Catbox:', e2);
-            return tryCatbox();
-        })
-        .catch(function(e3) {
-            console.log('Catbox failed, trying Base64:', e3);
+            console.log('Firebase Storage failed, trying Base64:', e2);
             return tryBase64();
         });
 };
@@ -1279,7 +1331,7 @@ ZAID.showUniversitySection = function() { ZAID.showLecturesSection(); };
 
 ZAID.showArabicNative = function() {
   ZAID.showPage('pageLesson');
-  document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">🇹🇳 اللغة العربية للناطقين بها</div><p style="text-align:center; color:#fff; padding:20px;">هذا القسم قيد الإعداد حالياً.</p>`;
+  document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">🇹🇳 اللغة العربية للناطقين بها</div><div class="lesson-text"><h3>مرحباً بك في قسم اللغة العربية للناطقين بها</h3><p>يشمل هذا القسم قواعد النحو والصرف، النصوص الأدبية، والتعبير الكتابي.</p></div>`;
 };
 
 // ================== قسم الإعدادي ==================
@@ -1436,55 +1488,6 @@ ZAID.openLecture = function(id) {
     document.getElementById('lc').innerHTML = '<button class="back" onclick="ZAID.showAISection()">🔙 العودة للمسارات</button><div class="htitle">'+l.title+'</div><div class="lesson-text">'+l.content+'</div>';
 };
 
-// ================== قسم اللغة العربية ==================
-ZAID.showArabicLevels = function() {
-  ZAID.showPage('pageLesson');
-  var lc = document.getElementById('lc');
-  lc.innerHTML = `
-    <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-    <div class="htitle">🌍 اللغة العربية للناطقين بغيرها</div>
-    <div class="tabs-app">
-        <button class="tab-btn-app active" onclick="ZAID.switchArabicTab('letters', this)" style="background:#fbbf24; color:#000;">🔤 الحروف</button>
-        <button class="tab-btn-app" onclick="ZAID.switchArabicTab('levels', this)" style="background:rgba(255,255,255,0.15);">📚 المستويات (A1-C2)</button>
-    </div>
-    <div id="arabicLettersTab" class="tab-content-app active-tab">
-        <div class="arabic-grid" id="lettersGridApp"></div>
-    </div>
-    <div id="arabicLevelsTab" class="tab-content-app">
-        <p style="text-align:center; color:#cbd5e1; margin-bottom:15px;">اختر المستوى التعليمي لعرض دروسه:</p>
-        <div class="arabic-grid">
-            <div class="arabic-card"><h3>المستوى A1 (مبتدئ)</h3><p>التعارف، العائلة، الأرقام، التسوق.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('A1')">عرض دروس A1</button></div>
-            <div class="arabic-card"><h3>المستوى A2 (أساسي)</h3><p>الطعام، السفر، الروتين اليومي.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('A2')">عرض دروس A2</button></div>
-            <div class="arabic-card"><h3>المستوى B1 (متوسط)</h3><p>العمل، الصحة، وصف الأحداث.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('B1')">عرض دروس B1</button></div>
-            <div class="arabic-card"><h3>المستوى B2 (متوسط عالي)</h3><p>البيئة، التكنولوجيا، النقاشات.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('B2')">عرض دروس B2</button></div>
-            <div class="arabic-card"><h3>المستوى C1 (متقدم)</h3><p>الأدب، السياسة، التعبيرات الاصطلاحية.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('C1')">عرض دروس C1</button></div>
-            <div class="arabic-card"><h3>المستوى C2 (إتقان)</h3><p>البلاغة، الفلسفة، النصوص المعقدة.</p><button class="arabic-btn" onclick="ZAID.loadArabicLevel('C2')">عرض دروس C2</button></div>
-        </div>
-    </div>
-    <div id="arabicDynamicContent" style="margin-top:20px;"></div>
-  `;
-  ZAID.initArabicApp();
-};
-
-ZAID.switchArabicTab = function(tab, btn) {
-    document.querySelectorAll('#lc .tab-content-app').forEach(c => c.classList.remove('active-tab'));
-    document.getElementById('arabic' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab').classList.add('active-tab');
-    document.querySelectorAll('#lc .tabs-app .tab-btn-app').forEach(b => { b.style.background = 'rgba(255,255,255,0.15)'; b.style.color = 'white'; });
-    btn.style.background = '#fbbf24'; btn.style.color = '#000';
-};
-
-ZAID.initArabicApp = function() {
-    var grid = document.getElementById('lettersGridApp'); if(!grid) return;
-    var letters = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
-    grid.innerHTML = letters.map(l => `<div class="letter-card-app" onclick="ZAID.speak('${l}', 'ar')"><div class="big-letter-app">${l}</div></div>`).join('');
-};
-
-ZAID.loadArabicLevel = function(level) {
-    var container = document.getElementById('arabicDynamicContent');
-    container.innerHTML = '<p style="text-align:center;padding:15px;font-size:16px;">⏳ جاري تحميل دروس ' + level + '...</p>';
-    ZAID.loadSectionContent('arabic', 'arabicDynamicContent', level);
-};
-
 // ================== الألعاب ==================
 ZAID.showGamesFull = function() {
     ZAID.showPage('pageGames');
@@ -1620,17 +1623,349 @@ ZAID.submitSrv = function(srvType) {
         }).then(function(){ alert('✅ تم إرسال الطلب بنجاح'); ZAID.goHome(); }).catch(function(e){ alert('خطأ: ' + e.message); });
     }
 };
-// ================== البث المباشر التلقائي + التسجيل الكامل في فيديو ==================
+// ================== قسم اللغة العربية للناطقين بغيرها: اختبارات تحديد المستوى (Test de niveau) ==================
+ZAID.arabicLevelsOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+ZAID.arabicTestBank = {
+  A1: [
+    { q: 'اختر التحية المناسبة في الصباح:', options: ['صباح الخير', 'مساء الخير', 'تصبح على خير', 'وداعاً'], answer: 0 },
+    { q: 'أنا ___ من تونس.', options: ['طالب', 'طالبة', 'طلاب', 'طالبات'], answer: 0 },
+    { q: 'ما عكس كلمة "كبير"؟', options: ['صغير', 'طويل', 'جميل', 'قريب'], answer: 0 },
+    { q: 'أين تسكن؟ اختر الجواب الصحيح:', options: ['أسكن في تونس', 'اسمي أحمد', 'عمري 20 سنة', 'هذا كتاب'], answer: 0 },
+    { q: 'العدد 3 بالعربية هو:', options: ['ثلاثة', 'أربعة', 'خمسة', 'اثنان'], answer: 0 }
+  ],
+  A2: [
+    { q: 'ذهبت أمس إلى السوق ___ الخبز.', options: ['لشراء', 'يشتري', 'اشترى', 'شراء'], answer: 0 },
+    { q: 'إذا درست جيداً، ___ النجاح.', options: ['ستنجح', 'نجحت', 'ناجح', 'نجاح'], answer: 0 },
+    { q: 'أفضل مكان لقراءة الكتب هو:', options: ['المكتبة', 'المطبخ', 'السيارة', 'الحمام'], answer: 0 },
+    { q: 'ما جمع كلمة "طالب"؟', options: ['طلاب', 'طالبات', 'طالبون', 'طلبةً'], answer: 0 },
+    { q: 'اختر الجملة الصحيحة:', options: ['أحب أن أتعلم العربية', 'أحب تعلم العربية أن', 'أن أحب أتعلم العربية', 'العربية أحب أن تعلم'], answer: 0 }
+  ],
+  B1: [
+    { q: 'رغم أنه كان متعباً، ___ العمل.', options: ['إلا أنه أكمل', 'لكنه لم', 'حتى أنه', 'لأنه'], answer: 0 },
+    { q: 'أي أداة تربط السبب بالنتيجة؟', options: ['لذلك', 'لكن', 'أو', 'ثم'], answer: 0 },
+    { q: 'ما معنى كلمة "مُجتهد"؟', options: ['مثابر', 'كسول', 'غاضب', 'خائف'], answer: 0 },
+    { q: 'جملة "إن تدرس تنجح" تعبر عن:', options: ['الشرط', 'النهي', 'الاستفهام', 'التعجب'], answer: 0 },
+    { q: 'أي كلمة تعبر عن رأي شخصي؟', options: ['أعتقد', 'يقع', 'طويل', 'أمس'], answer: 0 }
+  ],
+  B2: [
+    { q: 'تتطلب عملية البحث العلمي ___ دقيقة.', options: ['منهجية', 'فوضى', 'عشوائية', 'سرعة فقط'], answer: 0 },
+    { q: 'ما معنى "الاستقراء"؟', options: ['استنتاج القواعد من الجزئيات', 'الانتقال من الكلي إلى الجزئي', 'حفظ النصوص', 'ترجمة النصوص'], answer: 0 },
+    { q: 'أي تعبير يدل على الاستنتاج؟', options: ['بناءً على ذلك', 'في المقابل', 'من جهة أخرى', 'أما بعد'], answer: 0 },
+    { q: 'اختر الصحيح: لم يكن الطالب غائباً، بل كان ___.', options: ['حاضراً', 'غائباً', 'نائماً', 'مريضاً'], answer: 0 },
+    { q: 'المصطلح المقابل لـ "الشفافية" في البحث:', options: ['الوضوح', 'الغموض', 'التعقيد', 'الإبهام'], answer: 0 }
+  ],
+  C1: [
+    { q: 'ما معنى "الاستدلال الاستنباطي"؟', options: ['الانتقال من الكلي إلى الجزئي', 'الانتقال من الجزئي إلى الكلي', 'الاعتماد على الحواس فقط', 'رفض الأدلة'], answer: 0 },
+    { q: 'أي مما يلي من خصائص النص الحجاجي؟', options: ['استخدام الأدلة والبراهين', 'السرد القصصي فقط', 'الوصف الخارجي فقط', 'الشعر الغنائي'], answer: 0 },
+    { q: 'اختر الصواب: كان الباحث ___ في طرحه.', options: ['موضوعياً', 'منحازاً', 'متسرعاً', 'مغالطاً'], answer: 0 },
+    { q: 'معنى "الانزياح" في الأسلوب:', options: ['الخروج عن المألوف', 'الالتزام التام', 'الحذف الكلي', 'التكرار فقط'], answer: 0 },
+    { q: 'أي كلمة تدل على المفارقة؟', options: ['تناقض', 'توافق', 'انسجام', 'ترادف'], answer: 0 }
+  ],
+  C2: [
+    { q: 'ما المقصود بـ "التأويلية" في النقد؟', options: ['نظرية تفسير النصوص', 'علم الأصوات', 'علم النحو فقط', 'تاريخ الأدب'], answer: 0 },
+    { q: 'أي مما يلي من بلاغة الإيجاز؟', options: ['الإيجاز بالحذف', 'الإطناب الممل', 'التكرار', 'الحشو'], answer: 0 },
+    { q: 'معنى "الخطاب الحجاجي"؟', options: ['خطاب يهدف إلى الإقناع', 'خطاب سردي خيالي', 'خطاب وصفي فقط', 'خطاب شعري غنائي'], answer: 0 },
+    { q: 'اختر الصحيح: إنّما البلاغة ___.', options: ['مطابقة الكلام لمقتضى الحال', 'كثرة الكلام', 'استخدام الغريب فقط', 'الإطالة'], answer: 0 },
+    { q: 'ما معنى "المسكوك" في النقد؟', options: ['المطروق المستعمل', 'الجديد المبتكر', 'الغامض', 'المترجم'], answer: 0 }
+  ]
+};
+
+ZAID.showArabicLevels = function() {
+  ZAID.showPage('pageLesson');
+  var lc = document.getElementById('lc');
+  lc.innerHTML = `
+    <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
+    <div class="htitle">🌍 اللغة العربية للناطقين بغيرها - Test de niveau</div>
+    <div class="tabs-app">
+        <button class="tab-btn-app active" onclick="ZAID.switchArabicTab('letters', this)" style="background:#fbbf24; color:#000;">🔤 الحروف</button>
+        <button class="tab-btn-app" onclick="ZAID.switchArabicTab('placement', this)" style="background:rgba(255,255,255,0.15);">📝 اختبارات تحديد المستوى (A1-C2)</button>
+    </div>
+    <div id="arabicLettersTab" class="tab-content-app active-tab">
+        <div class="arabic-grid" id="lettersGridApp"></div>
+    </div>
+    <div id="arabicPlacementTab" class="tab-content-app">
+        <p style="text-align:center; color:#cbd5e1; margin-bottom:15px; font-size:15px;">
+            اختر اختبار تحديد المستوى. بعد الإجابة تحصل على النسبة والمستوى المستحق وشهادة مستوى، ثم تسجّل في المستوى المناسب.
+        </p>
+        <div class="arabic-grid">
+            <div class="arabic-card" style="border-right-color:#fbbf24;">
+                <h3>🧪 اختبار شامل لتحديد المستوى</h3>
+                <p>أسئلة من جميع المستويات (A1-C2) لتحديد المستوى الأنسب لك.</p>
+                <button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('ALL')">بدء الاختبار الشامل</button>
+            </div>
+            <div class="arabic-card"><h3>المستوى A1 (مبتدئ)</h3><p>اختبار تحديد مستوى A1</p><button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('A1')">Test A1</button></div>
+            <div class="arabic-card"><h3>المستوى A2 (أساسي)</h3><p>اختبار تحديد مستوى A2</p><button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('A2')">Test A2</button></div>
+            <div class="arabic-card"><h3>المستوى B1 (متوسط)</h3><p>اختبار تحديد مستوى B1</p><button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('B1')">Test B1</button></div>
+            <div class="arabic-card"><h3>المستوى B2 (متوسط عالي)</h3><p>اختبار تحديد مستوى B2</p><button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('B2')">Test B2</button></div>
+            <div class="arabic-card"><h3>المستوى C1 (متقدم)</h3><p>اختبار تحديد مستوى C1</p><button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('C1')">Test C1</button></div>
+            <div class="arabic-card"><h3>المستوى C2 (إتقان)</h3><p>اختبار تحديد مستوى C2</p><button class="arabic-btn" onclick="ZAID.startArabicPlacementTest('C2')">Test C2</button></div>
+        </div>
+        <div id="arabicDynamicContent" style="margin-top:20px;"></div>
+        <div id="arabicPlacementHistory" style="margin-top:20px;"></div>
+    </div>
+  `;
+  ZAID.initArabicApp();
+  ZAID.loadArabicPlacementHistory();
+};
+
+ZAID.switchArabicTab = function(tab, btn) {
+    document.querySelectorAll('#lc .tab-content-app').forEach(c => c.classList.remove('active-tab'));
+    var targetId = tab === 'letters' ? 'arabicLettersTab' : 'arabicPlacementTab';
+    var target = document.getElementById(targetId);
+    if (target) target.classList.add('active-tab');
+    document.querySelectorAll('#lc .tabs-app .tab-btn-app').forEach(b => { b.style.background = 'rgba(255,255,255,0.15)'; b.style.color = 'white'; });
+    btn.style.background = '#fbbf24'; btn.style.color = '#000';
+};
+
+ZAID.initArabicApp = function() {
+    var grid = document.getElementById('lettersGridApp'); if(!grid) return;
+    var letters = ["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+    grid.innerHTML = letters.map(l => `<div class="letter-card-app" onclick="ZAID.speak('${l}', 'ar')"><div class="big-letter-app">${l}</div></div>`).join('');
+};
+
+ZAID.startArabicPlacementTest = function(level) {
+    var questions;
+    if (level === 'ALL') {
+        questions = [];
+        ZAID.arabicLevelsOrder.forEach(function(lv) {
+            var bank = ZAID.arabicTestBank[lv] || [];
+            questions = questions.concat(bank.slice(0, 2).map(function(q) {
+                return { level: lv, q: q.q, options: q.options, answer: q.answer };
+            }));
+        });
+    } else {
+        questions = (ZAID.arabicTestBank[level] || []).map(function(q) {
+            return { level: level, q: q.q, options: q.options, answer: q.answer };
+        });
+    }
+    if (!questions.length) { ZAID.toast('لا توجد أسئلة لهذا المستوى', 'error'); return; }
+    ZAID.currentArabicTest = { level: level, questions: questions };
+
+    ZAID.showPage('pageLesson');
+    var lc = document.getElementById('lc');
+    var title = level === 'ALL' ? '🧪 اختبار تحديد المستوى الشامل (Test de niveau)' : '📝 اختبار تحديد المستوى ' + level;
+    var html = `<button class="back" onclick="ZAID.showArabicLevels()">🔙 العودة للاختبارات</button>
+        <div class="htitle">${title}</div>
+        <form id="arabicPlacementForm">`;
+    questions.forEach(function(item, idx) {
+        html += `<div class="question-tech">
+            <p>${idx + 1}. ${item.q} <span style="color:#64748b;font-size:12px;">(${item.level})</span></p>`;
+        item.options.forEach(function(opt, oi) {
+            html += `<label style="display:block; padding:8px; margin:5px 0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; color:#0f172a; cursor:pointer;">
+                <input type="radio" name="arq_${idx}" value="${oi}" style="margin-left:8px;"> ${opt}
+            </label>`;
+        });
+        html += `</div>`;
+    });
+    html += `<button type="button" onclick="ZAID.submitArabicPlacementTest()" style="width:100%; padding:14px; background:#15803d; color:#fff; border:none; border-radius:15px; font-weight:900; font-size:17px; cursor:pointer;">✅ تسليم الاختبار وحساب المستوى</button>
+        </form>`;
+    lc.innerHTML = html;
+};
+
+ZAID.calculateArabicLevel = function(percent) {
+    if (percent >= 90) return 'C2';
+    if (percent >= 80) return 'C1';
+    if (percent >= 65) return 'B2';
+    if (percent >= 50) return 'B1';
+    if (percent >= 30) return 'A2';
+    return 'A1';
+};
+
+ZAID.submitArabicPlacementTest = function() {
+    if (!ZAID.currentArabicTest) { alert('ابدأ الاختبار أولاً'); return; }
+    var questions = ZAID.currentArabicTest.questions;
+    var correct = 0;
+    for (var i = 0; i < questions.length; i++) {
+        var selected = document.querySelector('input[name="arq_' + i + '"]:checked');
+        if (!selected) { alert('❌ يرجى الإجابة عن جميع الأسئلة'); return; }
+        if (parseInt(selected.value, 10) === questions[i].answer) correct++;
+    }
+    var total = questions.length;
+    var percent = Math.round((correct / total) * 100);
+    var level = ZAID.calculateArabicLevel(percent);
+    var requestedLevel = ZAID.currentArabicTest.level;
+    var passedRequested = requestedLevel === 'ALL' ? true : (percent >= 70);
+
+    var result = {
+        uid: (ZAID.user && (ZAID.user.uid || ZAID.user._id)) || 'guest',
+        name: (ZAID.user && ZAID.user.name) || 'متكون',
+        email: (ZAID.user && ZAID.user.email) || '—',
+        testType: requestedLevel === 'ALL' ? 'شامل' : requestedLevel,
+        score: correct,
+        total: total,
+        percent: percent,
+        certifiedLevel: level,
+        passedRequested: passedRequested,
+        date: new Date().toISOString()
+    };
+    ZAID.lastArabicResult = result;
+    localStorage.setItem('zaid_arabic_last_result', JSON.stringify(result));
+
+    if (window.db) {
+        db.collection("arabic_placement_results").add(result).catch(function(e){ console.log(e); });
+        db.collection("platform_content").doc("arabic_result_" + Date.now()).set({
+            targetSection: "arabic_results",
+            subFolder: "نتائج اختبارات تحديد المستوى",
+            title: result.name + ' - ' + result.certifiedLevel,
+            description: 'النسبة: ' + percent + '% | النتيجة: ' + correct + '/' + total,
+            date: result.date
+        }).catch(function(){});
+    }
+
+    ZAID.showArabicTestResult(result);
+};
+
+ZAID.showArabicTestResult = function(result) {
+    ZAID.showPage('pageLesson');
+    var lc = document.getElementById('lc');
+    var msg = result.passedRequested
+        ? '🎉 مبروك! لقد اجتزت الاختبار وحصلت على المستوى ' + result.certifiedLevel
+        : '⚠️ لم تحقق نسبة النجاح في اختبار ' + result.testType + '، لكن مستواك الحالي وفق النتيجة هو ' + result.certifiedLevel;
+
+    lc.innerHTML = `
+        <button class="back" onclick="ZAID.showArabicLevels()">🔙 العودة للاختبارات</button>
+        <div class="htitle">📊 نتيجة اختبار تحديد المستوى</div>
+        <div class="lesson-text" style="text-align:center;">
+            <h2 style="color:#15803d;">${msg}</h2>
+            <div style="font-size:42px; font-weight:900; color:#dc2626; margin:15px 0;">${result.percent}%</div>
+            <p style="font-size:18px;">الإجابات الصحيحة: <b>${result.score}</b> من <b>${result.total}</b></p>
+            <p style="font-size:20px; margin-top:10px;">المستوى المستحق: <b style="color:#1e40af;">${result.certifiedLevel}</b></p>
+            <p style="color:#64748b;">التاريخ: ${new Date(result.date).toLocaleString('ar-TN')}</p>
+            <div style="margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button onclick="ZAID.showArabicCertificate()" style="background:#8b5cf6; color:#fff; padding:12px 20px; border:none; border-radius:12px; font-weight:900; cursor:pointer; font-family:Cairo;">🎓 عرض الشهادة</button>
+                <button onclick="ZAID.enrollArabicLevel('${result.certifiedLevel}')" style="background:#15803d; color:#fff; padding:12px 20px; border:none; border-radius:12px; font-weight:900; cursor:pointer; font-family:Cairo;">📚 التسجيل في المستوى ${result.certifiedLevel}</button>
+                <button onclick="ZAID.startArabicPlacementTest('${result.testType === 'شامل' ? 'ALL' : result.testType}')" style="background:#3b82f6; color:#fff; padding:12px 20px; border:none; border-radius:12px; font-weight:900; cursor:pointer; font-family:Cairo;">🔄 إعادة الاختبار</button>
+            </div>
+        </div>
+    `;
+};
+
+ZAID.showArabicCertificate = function() {
+    var result = ZAID.lastArabicResult || JSON.parse(localStorage.getItem('zaid_arabic_last_result') || 'null');
+    if (!result) { alert('لا توجد نتيجة اختبار محفوظة'); return; }
+    var dateStr = new Date(result.date).toLocaleDateString('ar-TN');
+    var certHtml = `
+        <div style="background:#fff; color:#1e293b; border:8px double #f59e0b; border-radius:20px; padding:30px; text-align:center; max-width:800px; margin:0 auto;">
+            <h1 style="color:#dc2626; margin-bottom:10px;">منصة زايد للتكنولوجيات الحاسوبية والذكاء الاصطناعي</h1>
+            <h2 style="color:#1e40af;">شهادة تحديد مستوى في اللغة العربية</h2>
+            <p style="font-size:18px; margin:15px 0;">تشهد المنصة أن المتكون(ة):</p>
+            <h3 style="font-size:28px; color:#15803d;">${result.name}</h3>
+            <p style="font-size:18px; margin:15px 0;">قد اجتاز اختبار تحديد المستوى (${result.testType}) بنسبة <b>${result.percent}%</b>، وحصل على المستوى:</p>
+            <div style="font-size:48px; font-weight:900; color:#dc2626; margin:15px 0;">${result.certifiedLevel}</div>
+            <p>وذلك بتاريخ: <b>${dateStr}</b></p>
+            <p style="margin-top:20px; color:#64748b;">تُمنح هذه الشهادة لتسجيل المتكون في المستوى المناسب لتكوينه.</p>
+            <div style="margin-top:25px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button onclick="ZAID.printArabicCertificate()" style="background:#dc2626; color:#fff; padding:10px 20px; border:none; border-radius:10px; font-weight:900; cursor:pointer; font-family:Cairo;">🖨️ طباعة / حفظ PDF</button>
+                <button onclick="ZAID.enrollArabicLevel('${result.certifiedLevel}')" style="background:#15803d; color:#fff; padding:10px 20px; border:none; border-radius:10px; font-weight:900; cursor:pointer; font-family:Cairo;">📚 التسجيل في المستوى</button>
+            </div>
+        </div>
+    `;
+    ZAID.showPage('pageLesson');
+    document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.showArabicLevels()">🔙 العودة</button>${certHtml}`;
+};
+
+ZAID.printArabicCertificate = function() {
+    var result = ZAID.lastArabicResult || JSON.parse(localStorage.getItem('zaid_arabic_last_result') || 'null');
+    if (!result) return;
+    var dateStr = new Date(result.date).toLocaleDateString('ar-TN');
+    var html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة مستوى</title>
+        <style>body{font-family:Cairo,Arial,sans-serif;padding:30px;text-align:center;color:#1e293b;}
+        .cert{border:8px double #f59e0b;border-radius:20px;padding:30px;max-width:800px;margin:auto;}
+        h1{color:#dc2626;} h2{color:#1e40af;} .lvl{font-size:48px;font-weight:900;color:#dc2626;margin:15px 0;}</style></head>
+        <body><div class="cert">
+        <h1>منصة زايد للتكنولوجيات الحاسوبية والذكاء الاصطناعي</h1>
+        <h2>شهادة تحديد مستوى في اللغة العربية</h2>
+        <p style="font-size:18px;">تشهد المنصة أن المتكون(ة):</p>
+        <h3 style="font-size:28px;color:#15803d;">${result.name}</h3>
+        <p style="font-size:18px;">قد اجتاز اختبار تحديد المستوى (${result.testType}) بنسبة <b>${result.percent}%</b>، وحصل على المستوى:</p>
+        <div class="lvl">${result.certifiedLevel}</div>
+        <p>بتاريخ: <b>${dateStr}</b></p>
+        <p style="color:#64748b;">تُمنح هذه الشهادة لتسجيل المتكون في المستوى المناسب لتكوينه.</p>
+        </div></body></html>`;
+    var w = window.open('', '_blank');
+    if (!w) { alert('يرجى السماح بالنوافذ المنبثقة للطباعة'); return; }
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(function(){ w.print(); }, 500);
+};
+
+ZAID.enrollArabicLevel = function(level) {
+    var result = ZAID.lastArabicResult || JSON.parse(localStorage.getItem('zaid_arabic_last_result') || 'null');
+    var certified = result ? result.certifiedLevel : null;
+    if (!certified) { alert('⚠️ يجب اجتياز اختبار تحديد المستوى أولاً'); ZAID.showArabicLevels(); return; }
+    var idxCert = ZAID.arabicLevelsOrder.indexOf(certified);
+    var idxLevel = ZAID.arabicLevelsOrder.indexOf(level);
+    if (idxLevel > idxCert) {
+        alert('⚠️ لا يمكنك التسجيل في مستوى أعلى من مستواك المشهود: ' + certified);
+        return;
+    }
+    localStorage.setItem('zaid_arabic_enrolled_level', level);
+    if (window.db && ZAID.user && (ZAID.user.uid || ZAID.user._id)) {
+        db.collection("users").doc(ZAID.user.uid || ZAID.user._id).update({ arabicLevel: level }).catch(function(){});
+    }
+    ZAID.toast('✅ تم تسجيلك في المستوى ' + level, 'success');
+    ZAID.loadArabicLevel(level);
+};
+
+ZAID.loadArabicLevel = function(level) {
+    ZAID.showPage('pageLesson');
+    var lc = document.getElementById('lc');
+    lc.innerHTML = `
+        <button class="back" onclick="ZAID.showArabicLevels()">🔙 العودة لاختبارات المستوى</button>
+        <div class="htitle">📚 المستوى ${level} - دروسك</div>
+        <div class="lesson-text" style="text-align:center;">
+            <p>أنت مسجل حالياً في المستوى <b>${level}</b>.</p>
+            <button onclick="ZAID.showArabicCertificate()" style="background:#8b5cf6; color:#fff; padding:8px 16px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; margin-top:10px;">🎓 عرض الشهادة</button>
+        </div>
+        <div id="arabicDynamicContent" style="margin-top:20px;"></div>
+    `;
+    var container = document.getElementById('arabicDynamicContent');
+    container.innerHTML = '<p style="text-align:center;padding:15px;font-size:16px;">⏳ جاري تحميل دروس المستوى ' + level + '...</p>';
+    ZAID.loadSectionContent('arabic', 'arabicDynamicContent', level);
+};
+
+ZAID.loadArabicPlacementHistory = function() {
+    var box = document.getElementById('arabicPlacementHistory');
+    if (!box || !window.db) return;
+    db.collection("arabic_placement_results").get().then(function(qs) {
+        if (qs.empty) { box.innerHTML = ''; return; }
+        var html = '<h3 style="color:#fbbf24;text-align:center;margin:15px 0;">📜 سجل نتائج اختبارات تحديد المستوى</h3><div style="overflow-x:auto;"><table style="width:100%;color:#fff;text-align:center;border-collapse:collapse;font-size:12px;"><tr style="background:#334155;"><th style="padding:6px;border:1px solid #475569;">الاسم</th><th style="padding:6px;border:1px solid #475569;">النوع</th><th style="padding:6px;border:1px solid #475569;">النسبة</th><th style="padding:6px;border:1px solid #475569;">المستوى</th><th style="padding:6px;border:1px solid #475569;">التاريخ</th></tr>';
+        qs.forEach(function(doc) {
+            var r = doc.data();
+            html += `<tr><td style="padding:6px;border:1px solid #475569;">${r.name||'—'}</td><td style="padding:6px;border:1px solid #475569;">${r.testType||'—'}</td><td style="padding:6px;border:1px solid #475569;">${r.percent||0}%</td><td style="padding:6px;border:1px solid #475569;color:#22c55e;font-weight:bold;">${r.certifiedLevel||'—'}</td><td style="padding:6px;border:1px solid #475569;">${r.date ? new Date(r.date).toLocaleDateString('ar-TN') : '—'}</td></tr>`;
+        });
+        html += '</table></div>';
+        box.innerHTML = html;
+    }).catch(function(){});
+};
+
+// ================== البث المباشر التلقائي + التسجيل الكامل في فيديو + الحفظ الدائم ==================
 ZAID.livePeer = null;
 ZAID.liveCalls = [];
 ZAID.liveMediaStream = null;
 ZAID.liveRecorder = null;
 ZAID.liveChunks = [];
-ZAID.liveRoomId = 'zaid-live-main-room-v7';
+ZAID.liveRoomId = ZAID.PERMANENT_LIVE_ROOM_ID;
 ZAID.liveTimer = null;
 ZAID.liveSeconds = 0;
 ZAID.liveCanvasAnim = null;
 ZAID.liveAudioCtx = null;
+
+ZAID.copyLiveLink = function() {
+    var input = document.getElementById('permanentLiveLink');
+    var link = input ? input.value : ZAID.PERMANENT_LIVE_URL;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function() {
+            ZAID.toast('✅ تم نسخ رابط البث الدائم', 'success');
+        }).catch(function() {
+            alert('رابط البث الدائم: ' + link);
+        });
+    } else {
+        alert('رابط البث الدائم: ' + link);
+    }
+};
 
 ZAID.openLive = function() {
     ZAID.showPage('pageLive');
@@ -1781,7 +2116,7 @@ ZAID.startLiveWithSource = function(mode) {
 
         ZAID.startRecordingSession(stream);
 
-        var roomId = 'zaid-live-' + Date.now();
+        var roomId = ZAID.PERMANENT_LIVE_ROOM_ID;
         ZAID.liveRoomId = roomId;
         ZAID.livePeer = new Peer(roomId);
         ZAID.livePeer.on('open', function(id) {
@@ -1826,7 +2161,10 @@ ZAID.toggleLiveFullscreen = function() {
 
 ZAID.startRecordingSession = function(stream) {
     try {
-        if (!window.MediaRecorder) return;
+        if (!window.MediaRecorder) {
+            ZAID.toast('⚠️ المتصفح لا يدعم التسجيل التلقائي', 'error');
+            return;
+        }
         var options = { mimeType: 'video/webm;codecs=vp9,opus' };
         if (!MediaRecorder.isTypeSupported(options.mimeType)) options = { mimeType: 'video/webm;codecs=vp8,opus' };
         if (!MediaRecorder.isTypeSupported(options.mimeType)) options = { mimeType: 'video/webm' };
@@ -1872,14 +2210,20 @@ ZAID.closeLiveRoom = function() {
             active: false, roomId: '', updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }).catch(function(){});
     }
-    ZAID.toast('⏹️ تم إغلاق البث، وجاري رفع التسجيل...', 'info');
+    ZAID.toast('⏹️ تم إغلاق البث، وجاري حفظ التسجيل...', 'info');
 };
 
 ZAID.uploadRecordedSession = function(videoBlob) {
-    if (!videoBlob || videoBlob.size < 1000) return;
+    if (!videoBlob || videoBlob.size < 500) return;
+    var id = 'rec_' + Date.now();
     var title = 'تسجيل حصة مباشرة - ' + new Date().toLocaleString('ar-TN');
     var safeName = 'session_' + Date.now() + '.webm';
     var fileName = 'live_recordings/' + safeName;
+
+    // 1. الحفظ المحلي الدائم في IndexedDB أولاً (مضمون 100%)
+    ZAID.saveRecordingToIDB(id, videoBlob, { title: title, date: new Date().toISOString(), fileName: safeName }).catch(function(e) {
+        console.log('IDB save error:', e);
+    });
 
     function saveToFirestore(finalUrl) {
         if (window.db) {
@@ -1887,8 +2231,9 @@ ZAID.uploadRecordedSession = function(videoBlob) {
                 targetSection: "recorded_live",
                 subFolder: "تسجيلات البث المباشر",
                 title: title,
-                description: "تسجيل كامل للحصة المباشرة",
+                description: "تسجيل كامل للحصة المباشرة (" + Math.round(videoBlob.size / 1024) + " KB)",
                 fileUrl: finalUrl,
+                localId: id,
                 fileName: safeName,
                 date: new Date().toISOString()
             }).catch(function(){});
@@ -1896,14 +2241,20 @@ ZAID.uploadRecordedSession = function(videoBlob) {
         ZAID.loadRecordedLive();
     }
 
-    function trySupabase() {
+    function trySupabaseBucket(bucket) {
         if (!supabaseClient) return Promise.reject(new Error('Supabase غير مهيأ'));
-        return supabaseClient.storage.from('uploads').upload(fileName, videoBlob, {
+        return supabaseClient.storage.from(bucket).upload(fileName, videoBlob, {
             cacheControl: '3600', upsert: false, contentType: 'video/webm'
         }).then(function(result) {
             if (result.error) throw result.error;
-            return supabaseClient.storage.from('uploads').getPublicUrl(result.data.path).data.publicUrl;
+            return supabaseClient.storage.from(bucket).getPublicUrl(result.data.path).data.publicUrl;
         });
+    }
+
+    function trySupabase() {
+        return trySupabaseBucket('uploads')
+            .catch(function(){ return trySupabaseBucket('public'); })
+            .catch(function(){ return trySupabaseBucket('files'); });
     }
 
     function tryFirebaseStorage() {
@@ -1912,24 +2263,19 @@ ZAID.uploadRecordedSession = function(videoBlob) {
         return ref.put(videoBlob).then(function(snap) { return snap.ref.getDownloadURL(); });
     }
 
-    function tryCatbox() {
-        var fd = new FormData();
-        fd.append('reqtype', 'fileupload');
-        fd.append('fileToUpload', videoBlob, safeName);
-        return fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd })
-            .then(r => { if (!r.ok) throw new Error('Catbox ' + r.status); return r.text(); })
-            .then(txt => { txt = (txt || '').trim(); if (!txt.startsWith('http')) throw new Error('Catbox invalid'); return txt; });
-    }
-
     ZAID.toast('⏳ جاري حفظ تسجيل الحصة...', 'info');
-    trySupabase().catch(tryFirebaseStorage).catch(tryCatbox).then(function(url) {
-        saveToFirestore(url);
-        ZAID.toast('✅ تم حفظ تسجيل الحصة كاملاً!', 'success');
-    }).catch(function(err) {
-        console.log('Upload recording error:', err);
-        saveToFirestore(URL.createObjectURL(videoBlob));
-        ZAID.toast('⚠️ تم حفظ التسجيل محلياً', 'warning');
-    });
+    trySupabase()
+        .catch(tryFirebaseStorage)
+        .then(function(cloudUrl) {
+            saveToFirestore(cloudUrl);
+            ZAID.toast('✅ تم حفظ تسجيل الحصة كاملاً ومتاح للتحميل!', 'success');
+        })
+        .catch(function(err) {
+            console.log('Cloud upload failed, keeping local IDB recording:', err);
+            // حفظ مرجع محلي في Firestore يشير إلى localId
+            saveToFirestore('idb://' + id);
+            ZAID.toast('✅ تم حفظ تسجيل الحصة في ذاكرة المتصفح الدائمة (IndexedDB)!', 'success');
+        });
 };
 
 // انضمام الطالب
@@ -1966,22 +2312,63 @@ ZAID.leaveLiveAsStudent = function() {
     ZAID.studentRoomId = null;
 };
 
+// تحميل وعرض تسجيلات الحصص السابقة (يدمج السحابة + IndexedDB المحلي)
 ZAID.loadRecordedLive = function() {
     var container = document.getElementById('recordedSessions');
-    if (!container || !window.db) return;
+    if (!container) return;
     container.innerHTML = '<p style="color:#cbd5e1; font-size:16px;">⏳ جاري تحميل التسجيلات...</p>';
-    db.collection("platform_content").where("targetSection", "==", "recorded_live").get().then(function(qs) {
-        if (qs.empty) {
+
+    Promise.all([
+        (window.db ? db.collection("platform_content").where("targetSection", "==", "recorded_live").get().catch(()=>({empty:true, forEach:function(){}})) : Promise.resolve({empty:true, forEach:function(){}})),
+        ZAID.getAllRecordingsFromIDB()
+    ]).then(function(results) {
+        var qs = results[0];
+        var localRecs = results[1] || [];
+        var items = [];
+        var seenIds = {};
+
+        if (!qs.empty) {
+            qs.forEach(function(doc) {
+                var d = doc.data();
+                items.push({
+                    title: d.title || 'تسجيل حصة',
+                    description: d.description || 'اضغط للمشاهدة',
+                    fileUrl: d.fileUrl || '',
+                    localId: d.localId || '',
+                    date: d.date || ''
+                });
+                if (d.localId) seenIds[d.localId] = true;
+            });
+        }
+
+        localRecs.forEach(function(rec) {
+            if (!seenIds[rec.id]) {
+                items.push({
+                    title: (rec.meta && rec.meta.title) || 'تسجيل محلي',
+                    description: 'مسجل في ذاكرة المتصفح الدائمة',
+                    fileUrl: 'idb://' + rec.id,
+                    localId: rec.id,
+                    date: (rec.meta && rec.meta.date) || ''
+                });
+            }
+        });
+
+        if (!items.length) {
             container.innerHTML = '<p style="color:#cbd5e1; font-size:16px;">لم يتم إضافة تسجيلات بعد.</p>';
             return;
         }
+
         var html = '';
-        qs.forEach(function(doc) {
-            var item = doc.data();
-            html += `<div class="lcard" style="background:linear-gradient(135deg,#1e293b,#0f172a); border-color:#fbbf24;" onclick="ZAID.playRecordedLive('${item.fileUrl || ''}')">
+        items.forEach(function(item) {
+            var ref = item.localId ? ('idb://' + item.localId) : item.fileUrl;
+            html += `<div class="lcard" style="background:linear-gradient(135deg,#1e293b,#0f172a); border-color:#fbbf24;" onclick="ZAID.playRecordedLive('${ref}')">
                 <div style="font-size:40px; margin-bottom:10px;">📺</div>
-                <div class="lt">${item.title || 'تسجيل حصة'}</div>
+                <div class="lt">${item.title}</div>
                 <div class="ld">${item.description || 'اضغط للمشاهدة'}</div>
+                <div style="margin-top:8px; display:flex; gap:6px; justify-content:center;">
+                    <button onclick="event.stopPropagation(); ZAID.playRecordedLive('${ref}')" style="background:#22c55e; color:#fff; border:none; padding:5px 12px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:12px;">▶️ مشاهدة</button>
+                    <button onclick="event.stopPropagation(); ZAID.downloadRecordedLive('${ref}')" style="background:#3b82f6; color:#fff; border:none; padding:5px 12px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:12px;">⬇️ تحميل</button>
+                </div>
             </div>`;
         });
         container.innerHTML = html;
@@ -1990,24 +2377,64 @@ ZAID.loadRecordedLive = function() {
     });
 };
 
-ZAID.playRecordedLive = function(url) {
+ZAID.downloadRecordedLive = function(ref) {
+    if (!ref) return;
+    if (ref.indexOf('idb://') === 0) {
+        var id = ref.replace('idb://', '');
+        ZAID.getRecordingFromIDB(id).then(function(rec) {
+            if (!rec || !rec.blob) { alert('⚠️ التسجيل غير موجود في ذاكرة المتصفح'); return; }
+            var url = URL.createObjectURL(rec.blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = (rec.meta && rec.meta.fileName) || ('session_' + id + '.webm');
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+            ZAID.toast('✅ جاري تحميل الفيديو', 'success');
+        }).catch(function() { alert('فشل استرجاع الفيديو المحلي'); });
+    } else {
+        var a = document.createElement('a');
+        a.href = ref;
+        a.target = '_blank';
+        a.download = 'session.webm';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() { document.body.removeChild(a); }, 1000);
+    }
+};
+
+ZAID.playRecordedLive = function(ref) {
     var container = document.getElementById('jitsiContainer');
     var waiting = document.getElementById('liveWaitingMsg');
-    if (!container || !url) return;
+    if (!container || !ref) return;
     container.style.display = 'block';
     if (waiting) waiting.style.display = 'none';
-    container.innerHTML = `
-        <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#000;">
-            <div style="background:#1e293b; padding:8px 14px; display:flex; justify-content:space-between; align-items:center;">
-                <span style="color:#fbbf24; font-weight:900;">📺 تسجيل حصة سابقة</span>
-                <a href="${url}" target="_blank" download style="background:#3b82f6; color:#fff; padding:4px 12px; border-radius:15px; text-decoration:none; font-size:12px; font-weight:bold;">⬇️ تحميل الفيديو</a>
+
+    function renderVideo(srcUrl, canDownload) {
+        container.innerHTML = `
+            <div style="width:100%; height:100%; display:flex; flex-direction:column; background:#000;">
+                <div style="background:#1e293b; padding:8px 14px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:#fbbf24; font-weight:900;">📺 تسجيل حصة سابقة</span>
+                    <button onclick="ZAID.downloadRecordedLive('${ref}')" style="background:#3b82f6; color:#fff; padding:4px 12px; border-radius:15px; border:none; cursor:pointer; font-size:12px; font-weight:bold;">⬇️ تحميل الفيديو</button>
+                </div>
+                <div style="flex:1; display:flex; align-items:center; justify-content:center; background:#000; overflow:hidden;">
+                    <video src="${srcUrl}" controls autoplay playsinline class="live-stage-video"></video>
+                </div>
             </div>
-            <div style="flex:1; display:flex; align-items:center; justify-content:center; background:#000; overflow:hidden;">
-                <video src="${url}" controls autoplay playsinline class="live-stage-video"></video>
-            </div>
-        </div>
-    `;
-    container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        `;
+        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    if (ref.indexOf('idb://') === 0) {
+        var id = ref.replace('idb://', '');
+        ZAID.getRecordingFromIDB(id).then(function(rec) {
+            if (!rec || !rec.blob) { alert('⚠️ التسجيل غير موجود'); return; }
+            var url = URL.createObjectURL(rec.blob);
+            renderVideo(url, true);
+        });
+    } else {
+        renderVideo(ref, true);
+    }
 };
 
 // ================== التشغيل التلقائي عند فتح المنصة (إلزام التسجيل) ==================
@@ -2032,7 +2459,6 @@ document.addEventListener('DOMContentLoaded', function() {
         ZAID.user = null;
     }
 
-    // إجبار المستخدم غير المسجل على البقاء في صفحة التسجيل
     if (!ZAID.admin && !ZAID.validateUser(ZAID.user)) {
         ZAID.showPage('pageWelcome');
         var gw = document.getElementById('gw');
@@ -2043,6 +2469,8 @@ document.addEventListener('DOMContentLoaded', function() {
             note.textContent = '⚠️ الدخول للمنصة يتطلب ملء بيانات التسجيل الصحيحة أولاً';
             gw.insertBefore(note, gw.firstChild);
         }
+    } else if (window.location.hash === '#live') {
+        ZAID.openLive();
     }
 });
 </script>
