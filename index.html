@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>منصة زايد للتكنولوجيات الحاسوبية والذكاء الاصطناعي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -17,47 +19,51 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Cairo,sans-serif}
 html,body{height:100%;width:100%;overflow-x:hidden;max-width:100vw;}
-body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;}
+body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;display:flex;flex-direction:column;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;}
 .hide{display:none!important}
-#top{background:linear-gradient(135deg,#64748b,#475569);padding:8px;text-align:center;font-size:15px;border-bottom:3px solid #fbbf24;flex-shrink:0;display:none;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;z-index:100}
-#top button{padding:8px 18px;border-radius:20px;border:none;cursor:pointer;font-weight:900;font-size:14px;font-family:Cairo;transition:.2s}
-#top button:hover{transform:scale(1.05)}
-#main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;width:100%;box-sizing:border-box}
-#pageWelcome,#pageHome,#pageAdmin,#pageLesson,#pageGames,#pageLive,#pageSub{width:100%;max-width:1400px;margin:0 auto;box-sizing:border-box;height:100%}
-#pageWelcome{display:flex;flex-direction:row;justify-content:center;align-items:stretch;gap:25px}
-.welcome-right{flex:1;max-width:480px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 0}
-.welcome-left{flex:1;max-width:460px;display:flex;flex-direction:column;justify-content:center}
+#top{background:linear-gradient(135deg,#64748b,#475569);padding:8px;text-align:center;font-size:15px;border-bottom:3px solid #fbbf24;flex-shrink:0;display:none;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap;z-index:100}
+#top.adm{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+#top button{padding:8px 20px;border-radius:20px;border:none;cursor:pointer;font-weight:900;font-size:14px;font-family:Cairo;transition:0.2s;}
+#top button:hover{transform:scale(1.05);}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0;width:100%;box-sizing:border-box;}
+#pageWelcome,#pageHome,#pageAdmin,#pageLesson,#pageGames,#pageLive,#pageSub{width:100%;max-width:1400px;margin:0 auto;box-sizing:border-box;height:100%;}
+#pageWelcome{display:flex;flex-direction:row;justify-content:center;align-items:stretch;gap:20px;max-width:100%;overflow:hidden;margin:auto 0;}
+.welcome-right{flex:1 1 0;min-width:0;max-width:480px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:8px 0;box-sizing:border-box;}
+.welcome-left{flex:1 1 0;min-width:0;max-width:460px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;}
 .logo{position:relative;width:170px;height:170px;margin:0 auto;flex-shrink:0}
 .ring{position:absolute;width:170px;height:170px;border-radius:50%;border:4px solid #dc2626;background:rgba(255,255,255,.98);box-shadow:0 0 30px #dc2626;animation:pl 3s infinite}
 .flags{position:absolute;width:158px;height:158px;top:6px;left:6px;animation:rt 22s linear infinite;z-index:2}
 .tv{position:absolute;width:120px;height:120px;top:25px;left:25px;z-index:3}
 .tvb{width:100%;height:102px;background:#fff;border:3px solid #dc2626;border-radius:10px;overflow:hidden;position:relative}
-.tvb img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;object-fit:cover;background:#fff;border-radius:50%;border:3px solid #dc2626;z-index:2}
-.tvt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;text-align:center}
-.tvt span:first-child{font-size:12px;font-weight:900;color:#dc2626}
+.tvb img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;object-fit:cover;background:#fff;border-radius:50%;border:3px solid #dc2626;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:2;animation:blinkImg 6s infinite alternate}
+.tvt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;animation:blinkTxt 6s infinite alternate;text-align:center}
+.tvt span:first-child{font-size:12px;font-weight:900;color:#dc2626;margin-bottom:1px}
 .tvt span:last-child{font-size:16px;font-weight:900;color:#dc2626}
 .tvs{width:24px;height:8px;background:#dc2626;margin:0 auto;border-radius:0 0 3px 3px}
 .tvb2{width:55px;height:5px;background:#dc2626;margin:0 auto;border-radius:3px}
-@keyframes pl{50%{box-shadow:0 0 45px #ef4444}}@keyframes rt{100%{transform:rotate(360deg)}}
-.wctxt{background:linear-gradient(135deg,#dc2626,#991b1b);padding:12px;border-radius:12px;text-align:center;border:3px solid #fbbf24;font-size:14px;line-height:1.5;font-weight:900;width:100%}
-.ticker-container{width:100%;background:#f8fafc;border-radius:10px;padding:8px 0;border:3px solid #15803d;overflow:hidden;position:relative}
-.ticker{display:inline-block;white-space:nowrap;animation:tickerAnim 25s linear infinite;font-weight:900;font-size:13px;color:#0f172a}
-.ticker span{margin:0 15px;color:#15803d;font-weight:900}
-.ticker span::before{content:"⭐ ";color:#dc2626}
-@keyframes tickerAnim{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
-.footer-green,.footer-red{text-align:center;font-size:12px;font-weight:900;width:100%;padding:6px;background:rgba(255,255,255,.95);border-radius:10px;border:3px solid #fbbf24;margin-top:8px}
-.footer-green{color:#14532d}.footer-red{color:#991b1b}
-#gw{background:#fff;border:3px solid #dc2626;border-radius:15px;padding:12px;width:100%;color:#0f172a}
-#gw h2{color:#dc2626;text-align:center;margin-bottom:8px;font-size:18px}
-.inp{display:block;width:100%;padding:6px 10px;margin-bottom:6px;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc;font-size:13px;font-weight:600;height:36px;font-family:Cairo}
+@keyframes pl{50%{box-shadow:0 0 45px #ef4444}}
+@keyframes rt{100%{transform:rotate(360deg)}}
+@keyframes blinkImg{0%,70%{opacity:1}85%,100%{opacity:0}}
+@keyframes blinkTxt{0%,70%{opacity:0}85%,100%{opacity:1}}
+.wctxt{background:linear-gradient(135deg,#dc2626,#991b1b);padding:12px;border-radius:12px;text-align:center;border:3px solid #fbbf24;font-size:14px;line-height:1.5;font-weight:900;width:100%;box-sizing:border-box;}
+.ticker-container{width:100%;max-width:100%;background:#f8fafc;border-radius:10px;padding:8px 0;border:3px solid #15803d;overflow:hidden;position:relative;box-shadow:0 4px 10px rgba(0,0,0,0.3);box-sizing:border-box;}
+.ticker{display:inline-block;white-space:nowrap;animation:tickerAnim 25s linear infinite;font-weight:900;font-size:13px;color:#0f172a;}
+.ticker span{margin:0 15px;color:#15803d;font-weight:900;}
+.ticker span::before{content:"⭐ ";color:#dc2626;}
+@keyframes tickerAnim{0%{transform:translateX(100%);}100%{transform:translateX(-100%);}}
+.footer-green{text-align:center;font-size:12px;color:#14532d;font-weight:900;width:100%;padding:6px;background:rgba(255,255,255,0.95);border-radius:10px;border:3px solid #fbbf24;box-shadow:0 4px 10px rgba(0,0,0,0.3);box-sizing:border-box;margin-top:10px;}
+.footer-red{text-align:center;font-size:12px;color:#991b1b;font-weight:900;width:100%;padding:6px;background:rgba(255,255,255,0.95);border-radius:10px;border:3px solid #fbbf24;box-shadow:0 4px 10px rgba(0,0,0,0.3);box-sizing:border-box;margin-top:4px;}
+#gw{background:#fff;border:3px solid #dc2626;border-radius:15px;padding:12px;width:100%;color:#0f172a;box-sizing:border-box;}
+#gw h2{color:#dc2626;text-align:center;margin-bottom:8px;font-size:18px;}
+.inp{display:block;width:100%;padding:6px 10px;margin-bottom:6px;border:2px solid #cbd5e1;border-radius:16px;background:#f8fafc;font-size:13px;font-weight:600;height:36px;font-family:Cairo;box-sizing:border-box;}
 .sbt{display:block;width:100%;padding:9px;color:#fff;border:none;border-radius:22px;font-weight:900;font-size:15px;cursor:pointer;margin-top:6px;font-family:Cairo}
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px 0}
 .cat{background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:15px;font-weight:900;cursor:pointer;font-size:11px;border:2px solid transparent}
 .cat.on{background:#dc2626;color:#fff;border-color:#fbbf24}
-#pageHome{display:flex;flex-direction:column}
-.htitle{background:linear-gradient(135deg,#dc2626,#991b1b);padding:8px;border-radius:10px;text-align:center;border:2px solid #fbbf24;font-size:18px;font-weight:900;margin-bottom:10px;flex-shrink:0}
-.secs{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;width:100%;flex:1;min-height:0}
-.card{border-radius:12px;padding:6px;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+#pageHome { display: flex; flex-direction: column; }
+.htitle{background:linear-gradient(135deg,#dc2626,#991b1b);padding:6px;border-radius:10px;text-align:center;border:2px solid #fbbf24;font-size:18px;font-weight:900;margin-bottom:8px; flex-shrink: 0;}
+.secs{display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; flex: 1; min-height: 0;}
+.card{border-radius: 12px; padding: 5px; display: flex; flex-direction: column; height: 100%; min-height: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.15); box-sizing: border-box; overflow: hidden;}
 .c-stage{background:linear-gradient(135deg,#7c2d12,#9a3412);border:2px solid #f97316}
 .c-arabic{background:linear-gradient(135deg,#065f46,#064e3b);border:2px solid #10b981}
 .c-games{background:linear-gradient(135deg,#7e22ce,#6b21a8);border:2px solid #c084fc}
@@ -66,75 +72,144 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 .c-dict{background:linear-gradient(135deg,#854d0e,#a16207);border:2px solid #eab308}
 .c-job{background:linear-gradient(135deg,#0e7490,#155e75);border:2px solid #06b6d4}
 .c-live{background:linear-gradient(135deg,#0f172a,#1e293b);border:2px solid #fbbf24}
-.ci{font-size:22px;text-align:center}.ct{font-size:13px;font-weight:900;color:#fbbf24;text-align:center;margin-bottom:4px}
-.card ul{list-style:none;flex:1;display:grid;grid-auto-rows:1fr;gap:4px;min-height:0}
-.card li{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;padding:2px}
-.card li:hover{background:rgba(251,191,36,.4);color:#000}
-@media(max-width:900px){#pageWelcome{flex-direction:column;align-items:center;height:auto;overflow-y:auto}.welcome-right,.welcome-left{max-width:100%}.secs{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}#pageHome{height:auto}}
-#lesson{max-width:1000px;width:100%;margin:0 auto;padding:0 4px}
-.back{background:#334155;color:#fff;padding:10px 20px;border-radius:20px;border:none;cursor:pointer;font-weight:900;margin-bottom:15px;font-family:Cairo;font-size:14px}
-.lcard{background:linear-gradient(135deg,#16a34a,#14532d);border:3px solid #fbbf24;border-radius:15px;padding:20px;text-align:center;cursor:pointer;margin-bottom:15px}
-.lt{font-size:18px;font-weight:900;color:#fbbf24;margin-bottom:6px}.ld{font-size:14px;color:#cbd5e1}
+.ci{font-size:22px;text-align:center;margin-bottom:2px; flex-shrink:0;}
+.ct{font-size:13px;font-weight:900;color:#fbbf24;text-align:center;margin-bottom:4px; flex-shrink:0;}
+.card ul {list-style: none; flex: 1; display: grid; grid-auto-rows: 1fr; gap: 4px; padding: 0; margin: 0; min-height: 0;}
+.card li {display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.15); border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; text-align: center; padding: 2px; }
+.card li:hover { background: rgba(251,191,36,.4); color: #000; }
+@media(max-width: 1100px) {
+    #pageWelcome { flex-direction: column; align-items: center; justify-content: flex-start; height: auto; overflow-y: visible; gap: 15px; margin: 0; }
+    .welcome-right, .welcome-left { max-width: 100%; width: 100%; min-width: 0; }
+    .secs { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    #main { overflow-y: auto; }
+    #pageHome { height: auto; }
+}
+@media(max-width: 600px) { .secs { grid-template-columns: 1fr; } }
+#lesson{max-width:1000px;width:100%;margin:0 auto;padding:0 4px;box-sizing:border-box;}
+.back{background:#334155;color:#fff;padding:10px 20px;border-radius:20px;border:none;cursor:pointer;font-weight:900;margin-bottom:15px;font-family:Cairo; font-size:14px;}
+.lcard{background:linear-gradient(135deg,#16a34a,#14532d);border:3px solid #fbbf24;border-radius:15px;padding:20px;text-align:center;cursor:pointer;margin-bottom:15px;}
+.lt{font-size:18px;font-weight:900;color:#fbbf24;margin-bottom:6px}
+.ld{font-size:14px;color:#cbd5e1}
 .sel{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px;margin:15px 0}
-.lesson-text{background:#f8fafc;padding:20px;border-radius:15px;line-height:1.7;color:#1e2a3e;text-align:right;margin:15px 0;font-size:16px}
-.quiz-area{background:#f1f5f9;border-radius:15px;padding:20px;margin:25px 0}
-.question-tech{background:#fff;margin-bottom:15px;padding:15px;border-radius:15px;color:#0f172a}
-.question-tech p{font-weight:bold;margin-bottom:10px;font-size:16px;color:#1e2a3e}
-.question-tech input,.question-tech select{width:100%;padding:10px;border:2px solid #cbd5e1;border-radius:15px;font-size:15px;color:#1e2a3e}
-.question-tech button{background:#2c7da0;color:#fff;border:none;padding:12px;font-size:16px;font-weight:bold;border-radius:15px;cursor:pointer;width:100%;margin-top:10px}
-#jitsiContainer{width:100%;height:68vh;min-height:420px;max-height:720px;border-radius:15px;overflow:hidden;background:#000;margin:15px auto;display:none;border:3px solid #334155;position:relative}
-#htmlAdminModal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.95);z-index:999999;align-items:center;justify-content:center;padding:15px}
-.image-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px;margin:15px 0}
-.card-img{background:#f8fafc;border-radius:15px;padding:15px;text-align:center;color:#1e293b;border:2px solid #cbd5e1}
-.card-img img{max-width:80px;margin:0 auto 10px;display:block}.card-img p{font-weight:bold;font-size:14px}.card-img small{color:#64748b;font-size:12px}
-.video-container-tech{background:#000;border-radius:15px;overflow:hidden;margin:15px 0}
-.video-container-tech iframe{width:100%;height:360px;border:none}
-.result-box-tech{background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#fff;border-radius:20px;padding:20px;margin-top:20px;display:none}
-.score-tech{font-size:48px;font-weight:900;color:#22c55e;text-align:center;margin:15px 0}
-.advice-tech{background:rgba(255,255,255,.1);padding:15px;border-radius:15px;margin:15px 0;line-height:1.7}
-.tabs-app{display:flex;gap:10px;margin-bottom:20px;justify-content:center;flex-wrap:wrap}
-.tab-btn-app{padding:10px 22px;border-radius:40px;color:#fff;cursor:pointer;border:2px solid transparent;font-weight:900;font-family:Cairo;font-size:14px}
-.tab-content-app{display:none}.tab-content-app.active-tab{display:block}
-.arabic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px;margin-top:20px}
-.arabic-card{background:#1e293b;border-radius:15px;padding:15px;border-right:4px solid #fbbf24;text-align:center}
-.arabic-card h3{color:#fbbf24;margin-bottom:8px}.arabic-card p{color:#cbd5e1;font-size:13px;margin-bottom:10px}
-.arabic-btn{background:#3b82f6;color:#fff;border:none;padding:8px 15px;border-radius:20px;cursor:pointer;font-weight:bold;font-family:Cairo}
-.letter-card-app{background:rgba(0,0,0,.5);border-radius:20px;padding:15px;border-right:4px solid #f39c12;text-align:center;cursor:pointer}
-.big-letter-app{font-size:2.2rem;font-weight:bold;color:#f9d423}
-.game-grid{display:grid;gap:5px;justify-content:center;margin:20px 0;padding:15px;background:#1e293b;border-radius:15px;border:2px solid #facc15}
-.game-cell{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;cursor:pointer;border-radius:10px;background:#fff;color:#1e293b;width:55px;height:55px}
-.game-cell.found{background:#4caf50!important;color:#fff!important}
-.live-stage-video{width:100%;height:100%;min-height:280px;object-fit:contain;object-position:center center;background:#000;display:block}
-.live-cam-preview{width:100%;max-width:360px;height:200px;border-radius:12px;background:#000;border:2px solid #22c55e;object-fit:contain;display:block;margin:8px auto}
+.lesson-text { background: #f8fafc; padding: 20px; border-radius: 15px; line-height: 1.7; color: #1e2a3e; text-align:right; margin:15px 0; font-size:16px;}
+.quiz-area { background: #f1f5f9; border-radius: 15px; padding: 20px; margin: 25px 0; }
+.question-tech { background: white; margin-bottom: 15px; padding: 15px; border-radius: 15px; }
+.question-tech p { font-weight: bold; margin-bottom: 10px; font-size: 16px; color: #1e2a3e; }
+.question-tech input, .question-tech select { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 15px; font-size: 16px; color: #1e2a3e; box-sizing:border-box;}
+.question-tech button { background: #2c7da0; color: white; border: none; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 15px; cursor: pointer; width: 100%; margin-top: 10px; }
+.arabic-section { background: linear-gradient(145deg, #0f2b3d 0%, #1a4a6f 100%); border-radius: 15px; padding: 20px; margin-top: 20px; border: 2px solid #facc15; color:#fff; }
+.letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+.letter-card { background: rgba(0,0,0,0.6); border-radius: 15px; padding: 15px; border-right: 4px solid #f39c12; }
+.big-letter { font-size: 2rem; font-weight: bold; color: #f9d423; text-align: center; }
+#jitsiContainer { width: 100%; height: 68vh; min-height: 420px; max-height: 720px; border-radius: 15px; overflow: hidden; background: #000; margin: 15px auto; display: none; border: 3px solid #334155; position: relative; }
+#htmlAdminModal { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.95); z-index:999999; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;}
+.slide-card{background:#fff;border-radius:20px;padding:20px;color:#1e293b;margin-bottom:15px;box-shadow:0 10px 25px rgba(0,0,0,0.2);}
+.slide-card .note{background:#fef3c7;padding:6px 15px;border-radius:20px;display:inline-block;margin-bottom:12px;font-weight:900;color:#92400e;font-size:14px;}
+.image-box{background:#f1f5f9;padding:15px;border-radius:15px;margin:15px 0;text-align:center;border:2px dashed #cbd5e1;}
+.image-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;}
+.dialogue{background:#fefce8;border-radius:15px;padding:15px;margin:12px 0;border:2px solid #fde68a;}
+.children{background:#dbeafe;padding:12px 16px;border-radius:15px;margin:8px 0;text-align:right;color:#1e40af;font-weight:700;font-size:15px;line-height:1.7;border-right:4px solid #3b82f6;}
+.computer{background:#dcfce7;padding:12px 16px;border-radius:15px;margin:8px 0;text-align:right;color:#166534;font-weight:700;font-size:15px;line-height:1.7;border-right:4px solid #22c55e;}
+.translation-box{background:#e0e7ff;padding:12px;border-radius:15px;margin:12px 0;text-align:center;color:#312e81;font-weight:900;line-height:2;}
+.translation-ar,.translation-fr,.translation-en{display:inline-block;margin:0 8px;padding:4px 10px;background:#fff;border-radius:10px;font-size:14px;}
+.btn-speak{background:#dc2626;color:white;padding:8px 16px;border-radius:20px;border:2px solid #991b1b;cursor:pointer;font-family:Cairo;margin:5px;font-weight:900;font-size:14px;transition:0.2s;}
+.btn-speak:hover{transform:scale(1.05);}
+.btn-speak-fr{background:#3b82f6;border-color:#1e40af;}
+.btn-speak-en{background:#22c55e;border-color:#166534;}
+.nav-buttons{display:flex;gap:15px;justify-content:center;margin:20px 0;}
+.nav-btn{padding:15px 25px;border:none;border-radius:60px;font-weight:900;font-size:16px;cursor:pointer;font-family:Cairo;flex:1;max-width:200px;transition:0.2s;}
+.nav-btn:hover{transform:scale(1.05);}
+.nav-btn.prev{background:#3b82f6;color:white;}
+.nav-btn.next{background:#facc15;color:#1e293b;}
+.progress-container{background:#e5e7eb;border-radius:30px;height:12px;max-width:600px;margin:20px auto;overflow:hidden;border:2px solid #cbd5e1;}
+.progress-fill{background:linear-gradient(90deg,#facc15,#ff8c00);height:100%;width:0%;transition:width 0.4s;border-radius:30px;}
+.exercise-box{background:#f8fafc;padding:15px;border-radius:15px;margin-bottom:15px;color:#1e293b;border-right:4px solid #3b82f6;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.exercise-box textarea{font-family:Cairo;font-size:15px;line-height:1.6;}
+.certificate{background:linear-gradient(135deg,#fff9e6,#ffe6b3);border:8px double #f59e0b;padding:30px;text-align:center;border-radius:20px;color:#1e293b;margin:20px 0;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+.game-grid{display:grid;gap:5px;justify-content:center;margin:20px 0;padding:15px;background:#1e293b;border-radius:15px;border:2px solid #facc15;}
+.game-cell{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;cursor:pointer;border-radius:10px;transition:0.2s;background:white;color:#1e293b;width:45px;height:45px;user-select:none;}
+.game-cell:hover{transform:scale(1.1);}
+.game-cell.selected{background:#ffd700 !important;color:#1e293b !important;}
+.game-cell.found{background:#4caf50 !important;color:white !important;}
+.game-words-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;}
+.game-word-item{background:white;padding:8px 15px;border-radius:20px;cursor:pointer;font-weight:900;color:#1e293b;font-size:14px;transition:0.2s;border:2px solid #cbd5e1;}
+.game-word-item:hover{transform:scale(1.05);background:#fef3c7;}
+.game-word-item.found{background:#4caf50;color:white;border-color:#166534;}
+.game-word-item small{margin-right:5px;font-size:11px;}
+.game-controls{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:20px 0;}
+.feedback{padding:15px;border-radius:50px;margin:15px 0;text-align:center;font-weight:900;font-size:15px;transition:0.3s;}
+.feedback.success{background:#d4edda;color:#155724;border:2px solid #28a745;}
+.feedback.error{background:#f8d7da;color:#721c24;border:2px solid #dc3545;}
+.feedback.warning{background:#fff3cd;color:#856404;border:2px solid #ffc107;}
+.tabs-app{display:flex;gap:10px;margin-bottom:20px;justify-content:center;flex-wrap:wrap;}
+.tab-btn-app{padding:10px 25px;border-radius:40px;color:white;cursor:pointer;border:2px solid transparent;font-weight:900;font-family:Cairo;font-size:14px;transition:0.3s;}
+.tab-btn-app:hover{transform:scale(1.05);}
+.tab-content-app{display:none;}
+.tab-content-app.active-tab{display:block;}
+.dict-box{background:#0f172a;border:2px solid #facc15;border-radius:20px;padding:20px;margin:15px 0;}
+.dict-box input{font-family:Cairo;font-size:15px;}
+.dict-word-card{background:#1e293b;margin-bottom:15px;padding:15px;border-radius:15px;border-right:4px solid #facc15;transition:0.2s;}
+.dict-word-card:hover{transform:translateX(-5px);}
+.dict-word{color:#facc15;font-size:20px;font-weight:bold;}
+.dict-translation{display:flex;gap:15px;flex-wrap:wrap;margin:10px 0;color:#cbd5e1;font-size:14px;}
+.dict-meaning{color:#fff;margin-bottom:10px;line-height:1.7;}
+.dict-btn{color:white;padding:6px 12px;border-radius:15px;border:none;cursor:pointer;font-family:Cairo;font-weight:bold;font-size:13px;margin-left:5px;transition:0.2s;}
+.dict-btn:hover{transform:scale(1.05);}
+.video-container-tech{background:#000;border-radius:15px;overflow:hidden;margin:15px 0;}
+.video-container-tech iframe{width:100%;height:400px;border:none;}
+.image-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px;margin:15px 0;}
+.card-img{background:#f8fafc;border-radius:15px;padding:15px;text-align:center;color:#1e293b;border:2px solid #cbd5e1;}
+.card-img img{max-width:80px;margin:0 auto 10px;display:block;}
+.card-img p{font-weight:bold;margin:5px 0;font-size:14px;}
+.card-img small{color:#64748b;font-size:12px;}
+.result-box-tech{background:linear-gradient(135deg,#1e3a8a,#1e40af);color:white;border-radius:20px;padding:20px;margin-top:20px;display:none;}
+.result-box-tech h3{margin-bottom:15px;color:#facc15;}
+.score-tech{font-size:48px;font-weight:900;color:#22c55e;text-align:center;margin:15px 0;}
+.advice-tech{background:rgba(255,255,255,0.1);padding:15px;border-radius:15px;margin:15px 0;line-height:1.7;text-align:right;}
+.arabic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top:20px; }
+.arabic-card { background: #1e293b; border-radius: 15px; padding: 15px; border-right: 4px solid #fbbf24; text-align:center; }
+.arabic-card h3 { color: #fbbf24; margin-bottom: 10px; }
+.arabic-card p { color: #cbd5e1; font-size: 14px; margin-bottom: 10px; }
+.arabic-btn { background: #3b82f6; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-family:Cairo; }
+.letter-card-app { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 15px; border-right: 4px solid #f39c12; text-align:center; cursor:pointer; }
+.big-letter-app { font-size: 2.5rem; font-weight: bold; color: #f9d423; text-align: center; margin-bottom:5px;}
+.live-stage-video { width:100%; height:100%; min-height:280px; object-fit:contain; object-position:center center; background:#000; display:block; }
+.live-cam-preview { width:100%; max-width:360px; height:200px; border-radius:12px; background:#000; border:2px solid #22c55e; object-fit:contain; display:block; margin:8px auto; }
+.admin-content-row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:8px 12px; margin-bottom:6px; flex-wrap:wrap; }
+.admin-content-row .info { color:#cbd5e1; font-size:13px; text-align:right; flex:1; min-width:180px; }
+.admin-content-row .tag { background:#1e40af; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:900; margin-left:6px; }
+.admin-del-btn { background:#dc2626; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-weight:900; cursor:pointer; font-size:12px; }
+@media print{ body{ display:none !important; } }
 </style>
 </head>
 <body>
 
 <div id="top">
-<span id="ti" style="font-size:24px">🎭</span>
-<span id="tt">مرحباً — أنت زائر</span>
-<button id="bstats" onclick="ZAID.showStats()" style="display:none;background:#06b6d4;color:#fff">📊 الإحصائيات</button>
-<button id="bs" onclick="ZAID.showSub()" style="display:none;background:#22c55e;color:#fff">💳 اشترك</button>
-<button id="btnBack" onclick="ZAID.goHome()" style="display:none;background:#3b82f6;color:#fff">🔙 العودة</button>
-<button id="bo" onclick="ZAID.logout()" style="background:#dc2626;color:#fff">🚪 خروج</button>
+  <span id="ti" style="font-size:24px;">🎭</span>
+  <span id="tt">مرحباً — أنت زائر</span>
+  <button id="bstats" onclick="ZAID.showStats()" style="display:none;background:#06b6d4;color:#fff;">📊 الإحصائيات</button>
+  <button id="bs" onclick="ZAID.showSub()" style="display:none;background:#22c55e;color:#fff;">💳 اشترك</button>
+  <button id="btnBack" onclick="ZAID.goHome()" style="display:none;background:#3b82f6;color:#fff;">🔙 العودة</button>
+  <button id="bo" onclick="ZAID.logout()" style="background:#dc2626;color:#fff;">🚪 خروج</button>
 </div>
 
 <div id="main">
-
-  <!-- صفحة الترحيب والتسجيل -->
+  <!-- صفحة الترحيب والتسجيل الإلزامي -->
   <div id="pageWelcome">
     <div class="welcome-right">
       <div class="logo">
         <div class="ring"></div>
         <div class="flags">
           <svg viewBox="0 0 185 185">
-            <defs><g id="tn">
-              <circle cx="0" cy="0" r="11" fill="#dc2626"/>
-              <circle cx="0" cy="0" r="8.5" fill="none" stroke="#fff" stroke-width="1"/>
-              <circle cx="3" cy="0" r="6" fill="#fff"/>
-              <circle cx="6" cy="0" r="5" fill="#dc2626"/>
-              <polygon points="7.5,-3.5 8.5,-0.8 11,-0.8 9,0.8 9.8,3.5 7.5,1.8 5.2,3.5 6,0.8 4,-0.8 6.5,-0.8" fill="#fff"/>
-            </g></defs>
+            <defs>
+              <g id="tn">
+                <circle cx="0" cy="0" r="11" fill="#dc2626"/>
+                <circle cx="0" cy="0" r="8.5" fill="none" stroke="#fff" stroke-width="1"/>
+                <circle cx="3" cy="0" r="6" fill="#fff"/>
+                <circle cx="6" cy="0" r="5" fill="#dc2626"/>
+                <polygon points="7.5,-3.5 8.5,-0.8 11,-0.8 9,0.8 9.8,3.5 7.5,1.8 5.2,3.5 6,0.8 4,-0.8 6.5,-0.8" fill="#fff"/>
+              </g>
+            </defs>
             <use href="#tn" x="92" y="12"/>
             <use href="#tn" x="160" y="54"/>
             <use href="#tn" x="160" y="132"/>
@@ -145,7 +220,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
         </div>
         <div class="tv">
           <div class="tvb">
-            <img src="https://i.postimg.cc/MHGWk2FL/5120251.jpg" onerror="this.style.display='none'">
+            <img src="https://i.postimg.cc/MHGWk2FL/5120251.jpg" onerror="this.style.display='none';">
             <div class="tvt"><span>منصة</span><span>زايد</span></div>
           </div>
           <div class="tvs"></div>
@@ -155,7 +230,7 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
 
       <div class="wctxt">
         مرحباً بكم في منصة زايد للتكنولوجيات الحاسوبية والذكاء الاصطناعي تكوينا وبحثا علميا<br>
-        <span style="background:rgba(0,0,0,.2);padding:8px 20px;border-radius:10px;display:inline-block;margin-top:15px">✍️ عرف بنفسك كي نسمح لك بالدخول</span>
+        <span style="background:rgba(0,0,0,0.2); padding:8px 20px; border-radius:10px; display:inline-block; margin-top:15px;">✍️ عرف بنفسك كي نسمح لك بالدخول</span>
       </div>
 
       <div class="ticker-container">
@@ -180,29 +255,29 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
     <div class="welcome-left">
       <div id="gw">
         <h2>🔑 استمارة التسجيل الإلزامية</h2>
-        <input class="inp" id="fn" placeholder="👤 الاسم الكامل (اسم ولقب) *" autocomplete="off">
-        <input class="inp" id="fp" placeholder="💼 المهنة *" autocomplete="off">
-        <input class="inp" id="fs" placeholder="🎯 الاختصاص *" autocomplete="off">
-        <input class="inp" id="fe" type="email" placeholder="📧 البريد الإلكتروني *" autocomplete="off">
-        <input class="inp" id="fh" type="tel" placeholder="📱 رقم الواتساب (8 أرقام على الأقل) *" autocomplete="off">
-        <input class="inp" id="fc" placeholder="🌍 بلد الإقامة *" value="تونس" autocomplete="off">
-        <input class="inp" id="fci" placeholder="🏙️ المدينة *" autocomplete="off">
-        <div style="text-align:center;font-weight:900;color:#dc2626;margin-bottom:5px;font-size:14px">⬇️ يرجى اختيار التصنيف ⬇️</div>
+        <input class="inp" id="fn" placeholder="👤 الاسم الكامل (اسم ولقب) *" autocomplete="off" name="field_n_xyz" required>
+        <input class="inp" id="fp" placeholder="💼 المهنة *" autocomplete="off" name="field_p_xyz" required>
+        <input class="inp" id="fs" placeholder="🎯 الاختصاص *" autocomplete="off" name="field_s_xyz" required>
+        <input class="inp" id="fe" type="email" placeholder="📧 البريد الإلكتروني *" autocomplete="off" name="field_e_xyz" required>
+        <input class="inp" id="fh" type="tel" placeholder="📱 رقم الواتساب (8 أرقام على الأقل) *" autocomplete="off" name="field_h_xyz" required>
+        <input class="inp" id="fc" placeholder="🌍 بلد الإقامة *" value="تونس" autocomplete="off" name="field_c_xyz" required>
+        <input class="inp" id="fci" placeholder="🏙️ المدينة *" autocomplete="off" name="field_ci_xyz" required>
+        <div style="text-align:center;font-weight:900;color:#dc2626;margin-bottom:5px;font-size:14px;">⬇️ يرجى اختيار التصنيف ⬇️</div>
         <div class="cats">
-          <div class="cat on" onclick="ZAID.selectCat(this,'طفل')">طفل</div>
-          <div class="cat" onclick="ZAID.selectCat(this,'ولي')">ولي</div>
-          <div class="cat" onclick="ZAID.selectCat(this,'طالب')">طالب</div>
-          <div class="cat" onclick="ZAID.selectCat(this,'أستاذ')">أستاذ</div>
-          <div class="cat" onclick="ZAID.selectCat(this,'باحث')">باحث</div>
-          <div class="cat" onclick="ZAID.selectCat(this,'خبير')">خبير</div>
+          <div class="cat on" onclick="ZAID.selectCat(this, 'طفل')">طفل</div>
+          <div class="cat" onclick="ZAID.selectCat(this, 'ولي')">ولي</div>
+          <div class="cat" onclick="ZAID.selectCat(this, 'طالب')">طالب</div>
+          <div class="cat" onclick="ZAID.selectCat(this, 'أستاذ')">أستاذ</div>
+          <div class="cat" onclick="ZAID.selectCat(this, 'باحث')">باحث</div>
+          <div class="cat" onclick="ZAID.selectCat(this, 'خبير')">خبير</div>
         </div>
-        <button class="sbt" id="btnReg" style="background:#15803d" onclick="ZAID.register()">🚪 دخول</button>
-        <div style="text-align:center;margin-top:15px">
-          <button type="button" onclick="ZAID.openAdminModal()" style="background:#8b5cf6;border:2px solid #fbbf24;color:#fff;font-weight:900;padding:10px 20px;border-radius:25px;cursor:pointer;font-size:14px">👑 دخول المشرف</button>
+        <button class="sbt" id="btnReg" style="background:#15803d;" onclick="ZAID.register()">🚪 دخول</button>
+        <div style="text-align:center;margin-top:15px;">
+          <button type="button" onclick="ZAID.openAdminModal()" style="background:#8b5cf6; border:2px solid #fbbf24; color:#fff; font-weight:900; padding:10px 20px; border-radius:25px; cursor:pointer; font-size:14px;">👑 دخول المشرف</button>
         </div>
       </div>
-      <div style="margin-top:15px;width:100%">
-        <button onclick="ZAID.logout()" style="width:100%;padding:12px;background:#dc2626;color:#fff;border:2px solid #fbbf24;border-radius:15px;font-weight:900;font-size:16px;cursor:pointer;font-family:Cairo">🚪 خروج من المنصة</button>
+      <div style="margin-top: 15px; width: 100%;">
+        <button onclick="ZAID.logout()" style="width:100%; padding:12px; background:#dc2626; color:#fff; border:2px solid #fbbf24; border-radius:15px; font-weight:900; font-size:16px; cursor:pointer; font-family:Cairo; box-shadow:0 4px 10px rgba(0,0,0,0.3);">🚪 خروج من المنصة</button>
       </div>
     </div>
   </div>
@@ -210,51 +285,58 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
   <!-- الصفحة الرئيسية (الأقسام) -->
   <div id="pageHome" class="hide">
     <div class="htitle">🌟 مرحباً <span id="un"></span> 🌟</div>
-    <div id="visitAlert" style="display:none;background:#fee2e2;color:#991b1b;border:2px solid #dc2626;border-radius:15px;padding:12px;margin-bottom:15px;text-align:center;font-weight:900"></div>
+    <div id="visitAlert" style="display:none; background:#fee2e2; color:#991b1b; border:2px solid #dc2626; border-radius:15px; padding:12px; margin-bottom:15px; text-align:center; font-weight:900;"></div>
     <div class="secs">
       <div class="card c-stage">
-        <div class="ci">🏫</div><div class="ct">المراحل التعليمية</div>
+        <div class="ci">🏫</div>
+        <div class="ct">المراحل التعليمية</div>
         <ul>
-          <li onclick="ZAID.showPrimaryApp()">🎒 الابتدائي (3-6)</li>
-          <li onclick="ZAID.showMiddleTech()">📘 الإعدادي</li>
+          <li onclick="ZAID.openCat('primary')">🎒 الابتدائي (3-6)</li>
+          <li onclick="ZAID.openCat('middle')">📘 الإعدادي</li>
           <li onclick="ZAID.showSecondarySection()">🎓 الثانوي</li>
           <li onclick="ZAID.showUniversitySection()">🏛️ الجامعي</li>
         </ul>
       </div>
       <div class="card c-arabic">
-        <div class="ci">🌙</div><div class="ct">اللغة العربية</div>
+        <div class="ci">🌙</div>
+        <div class="ct">اللغة العربية</div>
         <ul>
           <li onclick="ZAID.showArabicNative()">🇹🇳 للناطقين بها</li>
-          <li onclick="ZAID.showArabicLevels()">🌍 للناطقين بغيرها</li>
+          <li onclick="ZAID.openCat('arabic_non')">🌍 للناطقين بغيرها</li>
         </ul>
       </div>
       <div class="card c-games">
-        <div class="ci">🎮</div><div class="ct">الألعاب الفكرية</div>
+        <div class="ci">🎮</div>
+        <div class="ct">الألعاب الفكرية</div>
         <ul>
-          <li onclick="ZAID.showGamesFull()">🧩 العاب الذكاء والكلمات</li>
+          <li onclick="ZAID.openCat('games')">🧩 العاب الذكاء والكلمات</li>
         </ul>
       </div>
       <div class="card c-res">
-        <div class="ci">🔬</div><div class="ct">البحث العلمي والمحاضرات</div>
+        <div class="ci">🔬</div>
+        <div class="ct">البحث العلمي والمحاضرات</div>
         <ul>
-          <li onclick="ZAID.showLecturesSection()">🎤 المحاضرات والورشات</li>
-          <li onclick="ZAID.showBooksSection()">📚 الكتب والمراجع</li>
+          <li onclick="ZAID.openCat('lectures')">🎤 المحاضرات والورشات</li>
+          <li onclick="ZAID.openCat('books')">📚 الكتب والمراجع</li>
         </ul>
       </div>
       <div class="card c-ai">
-        <div class="ci">🧠</div><div class="ct">الذكاء الاصطناعي</div>
+        <div class="ci">🧠</div>
+        <div class="ct">الذكاء الاصطناعي</div>
         <ul>
-          <li onclick="ZAID.showAISection()">🤖 مسارات AI</li>
+          <li onclick="ZAID.openCat('ai')">🤖 مسارات AI</li>
         </ul>
       </div>
       <div class="card c-dict">
-        <div class="ci">📖</div><div class="ct">المنجد الرباعي</div>
+        <div class="ci">📖</div>
+        <div class="ct">المنجد الثلاثي</div>
         <ul>
-          <li onclick="ZAID.openDict()">🔍 قاموس المصطلحات</li>
+          <li onclick="ZAID.openCat('dict')">🔍 عربي / فرنسي / إنجليزي</li>
         </ul>
       </div>
       <div class="card c-job">
-        <div class="ci">💼</div><div class="ct">البحث عن تربص وشغل</div>
+        <div class="ci">💼</div>
+        <div class="ct">البحث عن تربص وشغل</div>
         <ul>
           <li onclick="ZAID.openSrv('internship')">📄 طلب تربص</li>
           <li onclick="ZAID.openSrv('job')">💼 طلب شغل (للطلاب)</li>
@@ -262,72 +344,88 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
         </ul>
       </div>
       <div class="card c-live">
-        <div class="ci">🔴</div><div class="ct">البث المباشر</div>
+        <div class="ci">🔴</div>
+        <div class="ct">البث المباشر</div>
         <ul>
           <li onclick="ZAID.openLive()">🎥 قاعة البث المباشر</li>
         </ul>
       </div>
     </div>
-    <div style="text-align:center;margin-top:20px;width:100%">
-      <button onclick="ZAID.showPage('pageWelcome')" style="background:#3b82f6;color:#fff;padding:12px 30px;border-radius:25px;border:2px solid #fbbf24;font-family:Cairo;font-weight:900;font-size:16px;cursor:pointer">🔑 العودة لصفحة التسجيل</button>
+    <div style="text-align:center; margin-top:20px; width:100%;">
+      <button onclick="ZAID.showPage('pageWelcome')" style="background:#3b82f6; color:white; padding:12px 30px; border-radius:25px; border:2px solid #fbbf24; font-family:Cairo; font-weight:900; font-size:16px; cursor:pointer; box-shadow:0 4px 10px rgba(59,130,246,0.4);">🔑 العودة لصفحة التسجيل</button>
     </div>
   </div>
-    <div id="pageLesson" class="hide"><div id="lesson"><div id="lc"></div></div></div>
-  <div id="pageGames" class="hide"><div id="lesson"><button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div id="lcGames"></div></div></div>
+    <!-- حاوية عرض الدروس والأقسام -->
+  <div id="pageLesson" class="hide">
+    <div id="lesson">
+      <div id="lc"></div>
+    </div>
+  </div>
+
+  <!-- حاوية الألعاب -->
+  <div id="pageGames" class="hide">
+    <div id="lesson">
+      <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
+      <div id="lcGames"></div>
+    </div>
+  </div>
 
   <!-- قسم البث المباشر -->
   <div id="pageLive" class="hide">
     <div id="lesson">
       <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
-      <div class="htitle" style="margin-bottom:15px">🎥 قاعة البث المباشر</div>
+      <div class="htitle" style="margin-bottom:15px;">🎥 قاعة البث المباشر</div>
 
-      <div id="adminLiveControls" style="display:none;background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px;border:2px solid #fbbf24">
-        <h3 style="color:#fbbf24;margin-bottom:10px;font-size:18px">👨‍🏫 إدارة البث (للمشرف فقط)</h3>
-        <p style="color:#cbd5e1;font-size:14px;margin-bottom:10px">يمكنك اختبار الكاميرا أولاً هنا، ثم الضغط على «▶️ بدء البث» لبث المحاضرة وتسجيل الحصة كاملة تلقائياً.</p>
+      <!-- لوحة تحكم المشرف للبث -->
+      <div id="adminLiveControls" style="display:none; background:#1e293b; padding:15px; border-radius:15px; margin-bottom:15px; border:2px solid #fbbf24;">
+        <h3 style="color:#fbbf24; margin-bottom:10px; font-size:18px;">👨‍🏫 إدارة البث (للمشرف فقط)</h3>
+        <p style="color:#cbd5e1; font-size:14px; margin-bottom:10px;">يمكنك اختبار الكاميرا أولاً هنا، ثم الضغط على «▶️ بدء البث» لبث المحاضرة وتسجيل الحصة كاملة تلقائياً.</p>
 
-        <div style="background:#0f172a;border:2px solid #22c55e;border-radius:10px;padding:10px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span style="color:#22c55e;font-weight:900;font-size:13px">🔗 الرابط الدائم للبث:</span>
-          <input type="text" id="permanentLiveLink" value="https://zeidoun2021-crypto.github.io/zaied/#live" readonly style="flex:1;min-width:200px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fbbf24;font-weight:bold;font-size:13px;text-align:center">
-          <button onclick="ZAID.copyLiveLink()" style="background:#22c55e;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px">📋 نسخ الرابط</button>
+        <div style="background:#0f172a; border:2px solid #22c55e; border-radius:10px; padding:10px; margin-bottom:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span style="color:#22c55e; font-weight:900; font-size:13px;">🔗 الرابط الدائم للبث للمتابعين:</span>
+          <input type="text" id="permanentLiveLink" value="https://zeidoun2021-crypto.github.io/zaied/#live" readonly style="flex:1; min-width:200px; padding:6px 10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fbbf24; font-weight:bold; font-size:13px; text-align:center;">
+          <button onclick="ZAID.copyLiveLink()" style="background:#22c55e; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">📋 نسخ الرابط</button>
         </div>
 
-        <div style="background:#0f172a;border:1px solid #475569;border-radius:10px;padding:10px;margin-bottom:10px;text-align:center">
-          <div style="color:#cbd5e1;font-size:13px;font-weight:bold;margin-bottom:6px">🔍 معاينة الكاميرا قبل البث:</div>
+        <div style="background:#0f172a; border:1px solid #475569; border-radius:10px; padding:10px; margin-bottom:10px; text-align:center;">
+          <div style="color:#cbd5e1; font-size:13px; font-weight:bold; margin-bottom:6px;">🔍 معاينة الكاميرا قبل البث:</div>
           <video id="adminCamPreview" class="live-cam-preview" autoplay muted playsinline></video>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
-            <select id="camDeviceSelect" class="inp" style="max-width:260px;height:36px;margin:0;background:#1e293b;color:#fff"></select>
-            <button onclick="ZAID.previewAdminCamera()" style="background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px">🔄 اختبار/تحديث الكاميرا</button>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+            <select id="camDeviceSelect" class="inp" style="max-width:260px; height:36px; margin:0; background:#1e293b; color:#fff;"></select>
+            <button onclick="ZAID.previewAdminCamera()" style="background:#3b82f6; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">🔄 اختبار/تحديث الكاميرا</button>
           </div>
-          <div id="camPreviewInfo" style="color:#94a3b8;font-size:12px;margin-top:4px"></div>
+          <div id="camPreviewInfo" style="color:#94a3b8; font-size:12px; margin-top:4px;"></div>
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input type="text" id="ytLiveUrl" value="البث المباشر التلقائي جاهز - لا يحتاج رابط" readonly style="flex:1;padding:10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#22c55e;font-size:14px;text-align:center;font-weight:bold">
-          <button onclick="ZAID.startLiveRoom()" style="background:#22c55e;color:#fff;padding:10px 20px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px">▶️ بدء البث</button>
-          <button onclick="ZAID.closeLiveRoom()" style="background:#dc2626;color:#fff;padding:10px 20px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px">⏹️ إغلاق البث</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="ytLiveUrl" value="البث المباشر التلقائي جاهز - لا يحتاج رابط" readonly style="flex:1; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#22c55e; font-size:14px; text-align:center; font-weight:bold;">
+          <button onclick="ZAID.startLiveRoom()" style="background:#22c55e; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">▶️ بدء البث</button>
+          <button onclick="ZAID.closeLiveRoom()" style="background:#dc2626; color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">⏹️ إغلاق البث</button>
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-          <button onclick="ZAID.startLiveWithSource('camera')" style="background:#3b82f6;color:#fff;padding:8px 14px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13px">📷 كاميرا + مايك</button>
-          <button onclick="ZAID.startLiveWithSource('screen')" style="background:#8b5cf6;color:#fff;padding:8px 14px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13px">🖥️ مشاركة الشاشة</button>
-          <button onclick="ZAID.startLiveWithSource('canvas')" style="background:#f59e0b;color:#000;padding:8px 14px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13px">📝 سبورة مباشرة</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button onclick="ZAID.startLiveWithSource('camera')" style="background:#3b82f6; color:#fff; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">📷 كاميرا + مايك</button>
+          <button onclick="ZAID.startLiveWithSource('screen')" style="background:#8b5cf6; color:#fff; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">🖥️ مشاركة الشاشة</button>
+          <button onclick="ZAID.startLiveWithSource('canvas')" style="background:#f59e0b; color:#000; padding:8px 14px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px;">📝 سبورة مباشرة</button>
         </div>
 
-        <p style="color:#94a3b8;font-size:12px;margin-top:10px">💡 يتم حفظ تسجيل الحصة تلقائياً في جهازك وفي «تسجيلات الحصص السابقة» بعد إغلاق البث.</p>
+        <p style="color:#94a3b8; font-size:12px; margin-top:10px;">💡 يتم حفظ تسجيل الحصة تلقائياً في جهازك وفي «تسجيلات الحصص السابقة» بعد إغلاق البث.</p>
       </div>
 
+      <!-- شاشة العرض -->
       <div id="jitsiContainer"></div>
 
-      <div id="liveWaitingMsg" style="text-align:center;padding:50px 20px;background:#0f172a;border-radius:15px;border:2px dashed #475569">
-        <div style="font-size:60px;margin-bottom:15px">📡</div>
-        <h3 style="color:#cbd5e1;font-size:22px">لا يوجد بث مباشر حالياً</h3>
-        <p style="color:#94a3b8;font-size:16px;margin-top:10px">انتظر حتى يقوم المعلم ببدء البث.</p>
+      <div id="liveWaitingMsg" style="text-align:center; padding:50px 20px; background:#0f172a; border-radius:15px; border:2px dashed #475569;">
+        <div style="font-size:60px; margin-bottom:15px;">📡</div>
+        <h3 style="color:#cbd5e1; font-size:22px;">لا يوجد بث مباشر حالياً</h3>
+        <p style="color:#94a3b8; font-size:16px; margin-top:10px;">انتظر حتى يقوم المعلم ببدء البث.</p>
       </div>
 
-      <div style="margin-top:30px">
-        <h3 style="color:#fbbf24;font-size:20px;margin-bottom:15px">📺 تسجيلات الحصص السابقة</h3>
+      <!-- أرشيف الحصص السابقة -->
+      <div style="margin-top:30px;">
+        <h3 style="color:#fbbf24; font-size:20px; margin-bottom:15px;">📺 تسجيلات الحصص السابقة</h3>
         <div id="recordedSessions" class="sel">
-          <p style="color:#cbd5e1;font-size:16px">لم يتم إضافة تسجيلات بعد.</p>
+          <p style="color:#cbd5e1; font-size:16px;">لم يتم إضافة تسجيلات بعد.</p>
         </div>
       </div>
     </div>
@@ -342,17 +440,17 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
   </div>
 
   <!-- لوحة تحكم المشرف -->
-  <div id="pageAdmin" class="hide" style="width:100%;max-width:1200px;margin:0 auto">
+  <div id="pageAdmin" class="hide" style="width:100%; max-width:1200px; margin:0 auto;">
     <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
     <div class="htitle">👑 لوحة تحكم المشرف</div>
 
-    <div id="adminSummaryCounters" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px 0"></div>
+    <div id="adminSummaryCounters" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:15px 0;"></div>
 
-    <div style="background:#0f172a;border-radius:15px;padding:20px;margin:15px 0;border:2px dashed #fbbf24">
-      <h3 style="color:#fbbf24;text-align:center;margin-bottom:15px">📤 رفع محتوى جديد</h3>
-
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <select id="uploadSection" class="inp" style="flex:1;min-width:150px;background:#fff">
+    <!-- رفع محتوى جديد -->
+    <div style="background:#0f172a; border-radius:15px; padding:20px; margin:15px 0; border:2px dashed #fbbf24;">
+      <h3 style="color:#fbbf24; text-align:center; margin-bottom:15px;">📤 رفع محتوى جديد</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <select id="uploadSection" class="inp" style="flex:1; min-width:150px;">
           <option value="primary">🎒 الابتدائي</option>
           <option value="middle">📘 الإعدادي</option>
           <option value="high">🎓 الثانوي</option>
@@ -360,10 +458,11 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
           <option value="lectures">🎤 المحاضرات والورشات</option>
           <option value="books">📚 الكتب</option>
           <option value="arabic">🌙 العربية</option>
+          <option value="dict">📖 المنجد الثلاثي</option>
           <option value="recorded_live">📺 تسجيلات البث المباشر</option>
         </select>
 
-        <select id="uploadSubFolder" class="inp" style="flex:1;min-width:150px;background:#fff">
+        <select id="uploadSubFolder" class="inp" style="flex:1; min-width:150px;">
           <option value="محتوى عام">📁 محتوى عام</option>
           <optgroup label="المرحلة الابتدائية">
             <option value="السنة الثالثة">📗 السنة الثالثة</option>
@@ -379,52 +478,80 @@ body{background:linear-gradient(135deg,#0f172a,#1e293b,#0f172a);color:#fff;displ
             <option value="C1">C1 متقدم</option>
             <option value="C2">C2 إتقان</option>
           </optgroup>
+          <optgroup label="المنجد الثلاثي">
+            <option value="عربي-فرنسي-إنجليزي">🔤 عربي / فرنسي / إنجليزي</option>
+          </optgroup>
         </select>
 
-        <select id="uploadType" class="inp" style="flex:1;min-width:150px;background:#fff">
+        <select id="uploadType" class="inp" style="flex:1; min-width:150px;">
           <option value="file">📁 ملف</option>
           <option value="url">🔗 رابط خارجي</option>
         </select>
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input type="text" id="uploadTitle" class="inp" placeholder="عنوان المحتوى *" style="flex:2;min-width:200px;background:#fff">
-        <input type="text" id="uploadDesc" class="inp" placeholder="وصف مختصر" style="flex:2;min-width:200px;background:#fff">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="uploadTitle" class="inp" placeholder="عنوان المحتوى *" style="flex:2; min-width:200px;">
+        <input type="text" id="uploadDesc" class="inp" placeholder="وصف مختصر" style="flex:2; min-width:200px;">
       </div>
 
-      <div id="uploadFileBox" style="margin-top:10px">
-        <input type="file" id="uploadFile" class="inp" style="width:100%;background:#1e293b;color:#fff">
+      <div id="uploadFileBox" style="margin-top:10px;">
+        <input type="file" id="uploadFile" class="inp" style="width:100%; padding:8px; background:#1e293b; color:#fff;">
       </div>
 
-      <div id="uploadUrlBox" style="display:none;margin-top:10px">
-        <input type="url" id="uploadUrl" class="inp" placeholder="https://..." style="width:100%;background:#fff">
+      <div id="uploadUrlBox" style="display:none; margin-top:10px;">
+        <input type="url" id="uploadUrl" class="inp" placeholder="https://..." style="width:100%; padding:8px; background:#1e293b; color:#fff;">
       </div>
 
-      <button onclick="ZAID.uploadContent()" style="background:#22c55e;color:#fff;padding:12px 20px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;width:100%;margin-top:15px;font-size:16px">🚀 رفع</button>
-      <div id="uploadStatus" style="margin-top:10px;color:#cbd5e1;font-size:14px;text-align:center"></div>
+      <button onclick="ZAID.uploadContent()" style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer; width:100%; margin-top:15px; font-size:16px;">🚀 رفع</button>
+      <div id="uploadStatus" style="margin-top:10px; color:#cbd5e1; font-size:14px; text-align:center;"></div>
     </div>
 
-    <div style="background:#1e293b;padding:20px;border-radius:15px;margin-top:15px;width:100%;overflow-x:auto">
-      <div id="adminUsersList" style="max-height:600px;overflow-y:auto;text-align:center;font-size:14px"></div>
-      <button onclick="ZAID.exportExcel()" style="margin-top:15px;width:100%;padding:12px;background:#22c55e;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px">📊 تصدير المسجلين (Excel)</button>
-      <button onclick="ZAID.exportAndDeleteAllUsers()" style="margin-top:10px;width:100%;padding:12px;background:#dc2626;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px">🗑️ تصدير المسجلين إلى Excel ثم مسحهم جميعاً</button>
-      <button onclick="ZAID.loadAdminData();ZAID.toast('تم التحديث','success')" style="margin-top:10px;width:100%;padding:12px;background:#3b82f6;color:#fff;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:16px">🔄 تحديث</button>
+    <!-- إدارة وحذف المحتوى المرفوع -->
+    <div style="background:#0f172a; border-radius:15px; padding:20px; margin:15px 0; border:2px dashed #ef4444;">
+      <h3 style="color:#f87171; text-align:center; margin-bottom:10px;">🗂️ إدارة وحذف المحتوى المرفوع</h3>
+      <p style="color:#cbd5e1; font-size:13px; text-align:center; margin-bottom:12px;">يمكنك هنا مراجعة جميع الملفات المرفوعة في كل الأقسام وحذف أي ملف غير صالح أو مكرر أو موضوع في القسم الخاطئ.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <select id="manageFilterSection" class="inp" style="flex:1; min-width:180px;">
+          <option value="ALL">📂 كل الأقسام</option>
+          <option value="primary">🎒 الابتدائي</option>
+          <option value="middle">📘 الإعدادي</option>
+          <option value="high">🎓 الثانوي</option>
+          <option value="university">🏛️ الجامعي</option>
+          <option value="lectures">🎤 المحاضرات والورشات</option>
+          <option value="books">📚 الكتب</option>
+          <option value="arabic">🌙 العربية</option>
+          <option value="dict">📖 المنجد الثلاثي</option>
+          <option value="recorded_live">📺 تسجيلات البث المباشر</option>
+        </select>
+        <button onclick="ZAID.loadManageContent()" style="background:#3b82f6; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:14px;">🔄 تحديث القائمة</button>
+        <button onclick="ZAID.deleteAllPlatformContent()" style="background:#b91c1c; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:14px;">🗑️ مسح كل المحتوى المرفوع</button>
+      </div>
+      <div id="adminManageContentList" style="max-height:420px; overflow-y:auto; text-align:right;"></div>
+    </div>
+
+    <!-- قائمة المستخدمين والطلبات -->
+    <div style="background:#1e293b; padding:20px; border-radius:15px; margin-top:15px; width:100%; overflow-x:auto;">
+      <div id="adminUsersList" style="max-height:600px; overflow-y:auto; text-align:center; font-size:14px;"></div>
+      <button onclick="ZAID.exportExcel()" style="margin-top:15px; width:100%; padding:12px; background:#22c55e; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">📊 تصدير المسجلين (Excel)</button>
+      <button onclick="ZAID.exportAndDeleteAllUsers()" style="margin-top:10px; width:100%; padding:12px; background:#dc2626; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🗑️ تصدير المسجلين إلى Excel ثم مسحهم جميعاً</button>
+      <button onclick="ZAID.deleteGhostVisitors()" style="margin-top:10px; width:100%; padding:12px; background:#f59e0b; color:#000; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🧹 مسح الزوار الوهميين (غير المسجلين)</button>
+      <button onclick="ZAID.loadAdminData(); ZAID.loadManageContent(); ZAID.toast('تم التحديث','success');" style="margin-top:10px; width:100%; padding:12px; background:#3b82f6; color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px;">🔄 تحديث</button>
     </div>
   </div>
 
 </div><!-- /#main -->
 
 <!-- نافذة دخول المشرف -->
-<div id="htmlAdminModal" onclick="if(event.target===this)ZAID.closeAdminModal()">
-  <div style="background:#fff;padding:25px;border-radius:15px;max-width:400px;width:100%;text-align:center;border:4px solid #8b5cf6">
-    <div style="font-size:40px;margin-bottom:10px">👑</div>
-    <h2 style="color:#8b5cf6;margin-bottom:20px;font-size:22px">دخول المشرف</h2>
-    <form autocomplete="off" onsubmit="event.preventDefault();ZAID.checkAdminHtml()">
+<div id="htmlAdminModal" onclick="if(event.target===this) ZAID.closeAdminModal()">
+  <div style="background:#fff; padding:25px; border-radius:15px; max-width:400px; width:100%; text-align:center; border:4px solid #8b5cf6;">
+    <div style="font-size:40px; margin-bottom:10px;">👑</div>
+    <h2 style="color:#8b5cf6; margin-bottom:20px; font-size:22px;">دخول المشرف</h2>
+    <form autocomplete="off" onsubmit="event.preventDefault(); ZAID.checkAdminHtml();">
       <input type="text" style="display:none" autocomplete="off">
-      <input type="text" id="adminPwd" class="inp" placeholder="كلمة المرور" autocomplete="off" value="" style="text-align:center;font-size:20px;-webkit-text-security:disc">
-      <button type="submit" style="width:100%;padding:14px;background:#8b5cf6;color:#fff;border:none;border-radius:15px;font-weight:bold;cursor:pointer;margin-bottom:10px;font-size:18px">دخول</button>
+      <input type="text" id="adminPwd" class="inp" placeholder="كلمة المرور" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="" style="text-align:center; font-size:20px; -webkit-text-security: disc; text-security: disc;">
+      <button type="submit" style="width:100%; padding:14px; background:#8b5cf6; color:#fff; border:none; border-radius:15px; font-weight:bold; cursor:pointer; margin-bottom:10px; font-size:18px;">دخول</button>
     </form>
-    <button onclick="ZAID.closeAdminModal()" style="width:100%;padding:12px;background:#334155;color:#fff;border:none;border-radius:15px;cursor:pointer;font-size:16px">إلغاء</button>
+    <button onclick="ZAID.closeAdminModal()" style="width:100%; padding:12px; background:#334155; color:#fff; border:none; border-radius:15px; cursor:pointer; font-size:16px;">إلغاء</button>
   </div>
 </div>
 <script>
@@ -533,27 +660,39 @@ ZAID.validateUser = function (u) {
   return true;
 };
 
-// ================== تسجيل الزوار (بعد التسجيل الصحيح فقط) ==================
+// ================== تسجيل الزوار الصارم (يرفض أي زائر وهمي أو غير مسجل) ==================
 ZAID.trackVisitor = function () {
   try {
     if (!ZAID.validateUser(ZAID.user)) return;
+
+    var nm = (ZAID.user.name || '').trim();
+    var em = (ZAID.user.email || '').trim();
+    var ph = (ZAID.user.phone || '').replace(/\D/g, '');
+
+    if (!nm || nm === 'زائر جديد' || nm === 'زائر غير مسجل') return;
+    if (!em || em === 'زائر غير مسجل') return;
+    if (ph.length < 8) return;
+    if (!ZAID.user.prof || !ZAID.user.spec || !ZAID.user.country || !ZAID.user.city || !ZAID.user.cat) return;
+
     var visitorId = localStorage.getItem('zaid_visitor_id');
     if (!visitorId) {
       visitorId = 'u_' + (ZAID.user.uid || Date.now());
       localStorage.setItem('zaid_visitor_id', visitorId);
     }
+
     if (!sessionStorage.getItem('zaid_session_counted')) {
       var totalLocalVisits = parseInt(localStorage.getItem('zaid_total_visits') || '0') + 1;
       localStorage.setItem('zaid_total_visits', totalLocalVisits);
       sessionStorage.setItem('zaid_session_counted', '1');
     }
+
     var localVisits = parseInt(localStorage.getItem('zaid_total_visits') || '1');
     var visitorData = {
       visitorId: visitorId,
       uid: ZAID.user.uid || visitorId,
-      name: ZAID.user.name,
-      email: ZAID.user.email,
-      phone: ZAID.user.phone,
+      name: nm,
+      email: em,
+      phone: ph,
       prof: ZAID.user.prof,
       spec: ZAID.user.spec,
       city: ZAID.user.city,
@@ -566,17 +705,19 @@ ZAID.trackVisitor = function () {
       lastVisit: new Date().toISOString(),
       updatedAt: (window.firebase && firebase.firestore) ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
     };
+
     localStorage.setItem('zaid_last_visitor', JSON.stringify(visitorData));
 
     if (window.db) {
       db.collection("visitors").doc(visitorId).set(visitorData, { merge: true }).catch(function (e) {
         console.log("visitors write error:", e);
       });
+
       db.collection("platform_content").doc("visitor_" + visitorId).set({
         targetSection: "visitor_log",
         visitorId: visitorId,
-        title: visitorData.name,
-        description: visitorData.email + ' | ' + visitorData.phone + ' | ' + visitorData.city,
+        title: nm,
+        description: em + ' | ' + ph + ' | ' + visitorData.city,
         localVisits: visitorData.localVisits,
         lastVisit: visitorData.lastVisit,
         subFolder: "سجل الزوار",
@@ -591,7 +732,8 @@ ZAID.trackVisitor = function () {
       try {
         var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec';
         fetch(WEB_APP_URL, {
-          method: 'POST', mode: 'no-cors',
+          method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ type: 'registered_visitor', ...visitorData })
         }).catch(function () {});
@@ -609,7 +751,10 @@ ZAID.showPage = function (id) {
     id = 'pageWelcome';
   }
 
-  document.querySelectorAll('#main > div').forEach(function (p) { p.classList.add('hide'); });
+  document.querySelectorAll('#main > div').forEach(function (p) {
+    p.classList.add('hide');
+  });
+
   var target = document.getElementById(id);
   if (target) target.classList.remove('hide');
 
@@ -626,6 +771,7 @@ ZAID.showPage = function (id) {
     if (statsBtn) statsBtn.style.display = ZAID.admin ? 'inline-block' : 'none';
     if (subBtn) subBtn.style.display = ZAID.admin ? 'none' : 'inline-block';
   }
+
   window.scrollTo(0, 0);
 
   if (id === 'pageHome') {
@@ -655,13 +801,18 @@ ZAID.logout = function () {
   sessionStorage.clear();
   ZAID.user = null;
   ZAID.admin = false;
+
   document.body.innerHTML = `
     <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh; background:#0f172a; color:#fff; font-family:Cairo, sans-serif; text-align:center; padding:20px;">
       <h1 style="color:#fbbf24; font-size:32px; margin-bottom:20px;">🚪 تم الخروج من المنصة بنجاح</h1>
       <p style="font-size:18px; margin-bottom:40px; color:#cbd5e1;">لقد قمت بتسجيل الخروج. يمكنك الآن إغلاق هذه النافذة بأمان، أو الانتقال إلى محرك البحث جوجل.</p>
       <a href="https://www.google.com" style="background:#dc2626; color:white; padding:15px 40px; border-radius:20px; text-decoration:none; font-weight:900; font-size:20px; border:3px solid #fbbf24; box-shadow:0 4px 15px rgba(220,38,38,0.5);">🌐 الانتقال إلى جوجل</a>
     </div>`;
-  setTimeout(function () { window.open('', '_self', ''); window.close(); }, 500);
+
+  setTimeout(function () {
+    window.open('', '_self', '');
+    window.close();
+  }, 500);
 };
 // ================== نافذة ودخول المشرف (مسح كلمة المرور إجبارياً) ==================
 ZAID.clearAdminPwd = function () {
@@ -704,6 +855,7 @@ ZAID.checkAdminHtml = function () {
     document.getElementById('tt').textContent = 'مرحباً — المشرف';
     document.getElementById('bstats').style.display = 'inline-block';
     ZAID.loadAdminData();
+    ZAID.loadManageContent();
     ZAID.toast('✅ تم الدخول كمشرف', 'success');
   } else {
     alert('❌ كلمة المرور خاطئة');
@@ -728,6 +880,7 @@ ZAID.register = function () {
     alert('❌ يرجى كتابة الاسم واللقب (كلمتين على الأقل)');
     return;
   }
+
   var cleanPhone = h.replace(/\D/g, '');
   if (cleanPhone.length < 8) {
     alert('❌ يرجى إدخال رقم واتساب صحيح (8 أرقام على الأقل)');
@@ -752,7 +905,13 @@ ZAID.register = function () {
   var userId = 'u' + Date.now() + Math.floor(Math.random() * 1000);
   var newUser = {
     uid: userId,
-    name: n, prof: p, spec: s, email: e, phone: h, country: c, city: ci,
+    name: n,
+    prof: p,
+    spec: s,
+    email: e,
+    phone: h,
+    country: c,
+    city: ci,
     cat: ZAID.selectedCat,
     date: new Date().toISOString(),
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -765,7 +924,8 @@ ZAID.register = function () {
     try {
       var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytejak8eW7usoHYvVmFtRpBU1PLjtTWFQktObt4n9gCJXaecfHClwkqgtvflJUGD3l/exec';
       fetch(WEB_APP_URL, {
-        method: 'POST', mode: 'no-cors',
+        method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newUser)
       }).catch(function () {});
@@ -797,7 +957,13 @@ ZAID.register = function () {
       subFolder: "المسجلون الاحتياطيون",
       title: n,
       description: e + ' | ' + h + ' | ' + ci,
-      uid: userId, email: e, phone: h, prof: p, spec: s, city: ci, cat: ZAID.selectedCat,
+      uid: userId,
+      email: e,
+      phone: h,
+      prof: p,
+      spec: s,
+      city: ci,
+      cat: ZAID.selectedCat,
       date: new Date().toISOString()
     }).catch(function () {});
     onRegisteredSuccess();
@@ -808,7 +974,13 @@ ZAID.register = function () {
       subFolder: "المسجلون الاحتياطيون",
       title: n,
       description: e + ' | ' + h + ' | ' + ci,
-      uid: userId, email: e, phone: h, prof: p, spec: s, city: ci, cat: ZAID.selectedCat,
+      uid: userId,
+      email: e,
+      phone: h,
+      prof: p,
+      spec: s,
+      city: ci,
+      cat: ZAID.selectedCat,
       date: new Date().toISOString()
     }).then(function () {
       onRegisteredSuccess();
@@ -838,6 +1010,7 @@ ZAID.checkVisitLimit = function () {
     if (secs) secs.style.display = 'none';
     return;
   }
+
   visits++;
   localStorage.setItem(userKey, visits);
   var remaining = 3 - visits;
@@ -848,31 +1021,31 @@ ZAID.checkVisitLimit = function () {
   }
 };
 
-// ================== الاشتراك ==================
+// ================== صفحة الاشتراك ==================
 ZAID.showSub = function () {
   ZAID.showPage('pageSub');
   var lc = document.getElementById('subContent');
   lc.innerHTML = `
     <div class="htitle" style="margin-bottom:20px;">💳 الاشتراك السنوي في المنصة</div>
     <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
-        <div style="background:linear-gradient(135deg,#065f46,#064e3b); border:3px solid #10b981; border-radius:20px; padding:25px; width:300px; text-align:center; color:white; position:relative;">
-            <div style="position:absolute; top:-15px; right:-15px; background:#fbbf24; color:#1e293b; padding:5px 15px; border-radius:20px; font-weight:900; font-size:12px; transform:rotate(10deg);">عرض خاص</div>
-            <div style="font-size:50px; margin-bottom:10px;">🤝</div>
-            <h3 style="color:#fbbf24; font-size:22px; margin-bottom:15px;">أعضاء الجمعية</h3>
-            <div style="font-size:40px; font-weight:900; color:#fbbf24; margin-bottom:10px;">30 <span style="font-size:20px;">د.ت / سنة</span></div>
-            <button onclick="ZAID.subscribeWhatsApp('عضو جمعية', 30)" style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:30px; font-weight:bold; font-family:Cairo; width:100%; cursor:pointer;">📱 اشترك الآن (30 د.ت)</button>
-        </div>
-        <div style="background:linear-gradient(135deg,#1e3a8a,#1e40af); border:3px solid #3b82f6; border-radius:20px; padding:25px; width:300px; text-align:center; color:white;">
-            <div style="font-size:50px; margin-bottom:10px;">👤</div>
-            <h3 style="color:#fbbf24; font-size:22px; margin-bottom:15px;">اشتراك عادي</h3>
-            <div style="font-size:40px; font-weight:900; color:#fbbf24; margin-bottom:10px;">50 <span style="font-size:20px;">د.ت / سنة</span></div>
-            <button onclick="ZAID.subscribeWhatsApp('مستخدم عادي', 50)" style="background:#3b82f6; color:white; padding:12px 20px; border:none; border-radius:30px; font-weight:bold; font-family:Cairo; width:100%; cursor:pointer;">📱 اشترك الآن (50 د.ت)</button>
-        </div>
+      <div style="background:linear-gradient(135deg,#065f46,#064e3b); border:3px solid #10b981; border-radius:20px; padding:25px; width:300px; text-align:center; color:white; position:relative;">
+        <div style="position:absolute; top:-15px; right:-15px; background:#fbbf24; color:#1e293b; padding:5px 15px; border-radius:20px; font-weight:900; font-size:12px; transform:rotate(10deg);">عرض خاص</div>
+        <div style="font-size:50px; margin-bottom:10px;">🤝</div>
+        <h3 style="color:#fbbf24; font-size:22px; margin-bottom:15px;">أعضاء الجمعية</h3>
+        <div style="font-size:40px; font-weight:900; color:#fbbf24; margin-bottom:10px;">30 <span style="font-size:20px;">د.ت / سنة</span></div>
+        <button onclick="ZAID.subscribeWhatsApp('عضو جمعية', 30)" style="background:#22c55e; color:white; padding:12px 20px; border:none; border-radius:30px; font-weight:bold; font-family:Cairo; width:100%; cursor:pointer;">📱 اشترك الآن (30 د.ت)</button>
+      </div>
+      <div style="background:linear-gradient(135deg,#1e3a8a,#1e40af); border:3px solid #3b82f6; border-radius:20px; padding:25px; width:300px; text-align:center; color:white;">
+        <div style="font-size:50px; margin-bottom:10px;">👤</div>
+        <h3 style="color:#fbbf24; font-size:22px; margin-bottom:15px;">اشتراك عادي</h3>
+        <div style="font-size:40px; font-weight:900; color:#fbbf24; margin-bottom:10px;">50 <span style="font-size:20px;">د.ت / سنة</span></div>
+        <button onclick="ZAID.subscribeWhatsApp('مستخدم عادي', 50)" style="background:#3b82f6; color:white; padding:12px 20px; border:none; border-radius:30px; font-weight:bold; font-family:Cairo; width:100%; cursor:pointer;">📱 اشترك الآن (50 د.ت)</button>
+      </div>
     </div>
     <div style="background:#1e293b; border-radius:15px; padding:20px; margin-top:30px; border-right:4px solid #fbbf24; max-width:700px; margin-left:auto; margin-right:auto;">
-        <h4 style="color:#fbbf24; margin-bottom:10px;">💳 طرق الدفع المتاحة:</h4>
-        <p style="color:#cbd5e1; font-size:15px;">تحويل عبر <b>D17</b> أو <b>Flouci</b> إلى الرقم: <b style="color:#22c55e; font-size:18px;">5359401737010807</b></p>
-        <p style="color:#94a3b8; font-size:13px; margin-top:15px;">* بعد الدفع، يرجى الضغط على زر الاشتراك لإرسال صورة الإيصال عبر الواتساب.</p>
+      <h4 style="color:#fbbf24; margin-bottom:10px;">💳 طرق الدفع المتاحة:</h4>
+      <p style="color:#cbd5e1; font-size:15px;">تحويل عبر <b>D17</b> أو <b>Flouci</b> إلى الرقم: <b style="color:#22c55e; font-size:18px;">5359401737010807</b></p>
+      <p style="color:#94a3b8; font-size:13px; margin-top:15px;">* بعد الدفع، يرجى الضغط على زر الاشتراك لإرسال صورة الإيصال عبر الواتساب.</p>
     </div>`;
 };
 
@@ -886,7 +1059,7 @@ ZAID.isSubscribed = function () {
   if (ZAID.user.isSub === true && ZAID.user.subExpiry > Date.now()) return true;
   return false;
 };
-// ================== لوحة تحكم المشرف (دمج users + visitors + platform_content + localStorage) ==================
+// ================== لوحة تحكم المشرف: جلب البيانات ==================
 ZAID.loadAdminData = function () {
   var listEl = document.getElementById('adminUsersList');
   var countersEl = document.getElementById('adminSummaryCounters');
@@ -930,12 +1103,18 @@ ZAID.loadAdminData = function () {
     var visitorsMap = {};
     visitorsQs.forEach(function (doc) {
       var v = doc.data();
-      if (v && v.isRegistered !== false && v.name !== 'زائر جديد') {
-        visitorsMap[v.visitorId || doc.id] = v;
-      }
+      var nm = (v && v.name || '').trim();
+      var em = (v && v.email || '').trim();
+      if (!nm || nm === 'زائر جديد' || nm === 'زائر غير مسجل') return;
+      if (!em || em === 'زائر غير مسجل') return;
+      if (v.isRegistered === false) return;
+      visitorsMap[v.visitorId || doc.id] = v;
     });
     fallbackVisitors.forEach(function (v) {
-      if (v && !visitorsMap[v.visitorId]) visitorsMap[v.visitorId] = v;
+      if (!v || !v.visitorId) return;
+      var nm = (v.title || '').trim();
+      if (!nm || nm === 'زائر جديد' || nm === 'زائر غير مسجل') return;
+      if (!visitorsMap[v.visitorId]) visitorsMap[v.visitorId] = v;
     });
 
     var totalUsers = Object.keys(usersMap).length + fallbackRegs.length;
@@ -1247,6 +1426,166 @@ ZAID.exportAndDeleteAllUsers = function () {
   });
 };
 
+// ================== مسح الزوار الوهميين (زائر جديد / زائر غير مسجل) ==================
+ZAID.deleteGhostVisitors = function () {
+  if (!confirm('🗑️ سيتم مسح كل الزوار الوهميين (زائر جديد / زائر غير مسجل) فقط، مع بقاء المسجلين الحقيقيين. متابعة؟')) return;
+  var deletedCount = 0;
+
+  function isGhost(v) {
+    if (!v) return true;
+    var nm = (v.name || v.title || '').trim();
+    var em = (v.email || v.description || '').trim();
+    if (!nm || nm === 'زائر جديد' || nm === 'زائر غير مسجل') return true;
+    if (!em || em === 'زائر غير مسجل') return true;
+    if (v.isRegistered === false) return true;
+    return false;
+  }
+
+  db.collection("visitors").get().then(function (qs) {
+    var batch = db.batch();
+    qs.forEach(function (doc) {
+      if (isGhost(doc.data())) {
+        batch.delete(doc.ref);
+        deletedCount++;
+      }
+    });
+    return batch.commit().catch(function () {});
+  }).then(function () {
+    return db.collection("platform_content").where("targetSection", "==", "visitor_log").get();
+  }).then(function (qs) {
+    var batch = db.batch();
+    qs.forEach(function (doc) {
+      var it = doc.data();
+      if (isGhost({ name: it.title, email: it.description, isRegistered: false })) {
+        batch.delete(doc.ref);
+        deletedCount++;
+      }
+    });
+    return batch.commit().catch(function () {});
+  }).then(function () {
+    try {
+      var lv = JSON.parse(localStorage.getItem('zaid_last_visitor') || 'null');
+      if (isGhost(lv)) {
+        localStorage.removeItem('zaid_last_visitor');
+        localStorage.removeItem('zaid_visitor_id');
+      }
+    } catch (e) {}
+    alert('✅ تم مسح ' + deletedCount + ' زائر وهمي/غير مسجل.');
+    ZAID.loadAdminData();
+  }).catch(function (e) {
+    alert('❌ خطأ: ' + e.message);
+  });
+};
+
+// ================== إدارة وحذف المحتوى المرفوع ==================
+ZAID.allowedContentSections = ['primary','middle','high','university','lectures','books','arabic','dict','recorded_live'];
+
+ZAID.loadManageContent = function () {
+  var listEl = document.getElementById('adminManageContentList');
+  if (!listEl || !window.db) return;
+  var filterSel = document.getElementById('manageFilterSection');
+  var filterSection = filterSel ? filterSel.value : 'ALL';
+
+  listEl.innerHTML = '<p style="color:#cbd5e1; text-align:center;">⏳ جاري تحميل المحتوى...</p>';
+
+  db.collection("platform_content").get().then(function (qs) {
+    var items = [];
+    qs.forEach(function (doc) {
+      var d = doc.data() || {};
+      if (ZAID.allowedContentSections.indexOf(d.targetSection) === -1) return;
+      if (filterSection !== 'ALL' && d.targetSection !== filterSection) return;
+      items.push({
+        id: doc.id,
+        targetSection: d.targetSection || '',
+        subFolder: d.subFolder || 'محتوى عام',
+        title: d.title || 'بدون عنوان',
+        description: d.description || '',
+        fileUrl: d.fileUrl || '',
+        fileName: d.fileName || '',
+        date: d.date || ''
+      });
+    });
+
+    if (!items.length) {
+      listEl.innerHTML = '<p style="color:#cbd5e1; text-align:center;">لا يوجد محتوى مرفوع مطابق لهذا الفلتر.</p>';
+      return;
+    }
+
+    items.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+
+    var html = '';
+    items.forEach(function (it) {
+      var sectionLabel = {
+        primary: '🎒 الابتدائي', middle: '📘 الإعدادي', high: '🎓 الثانوي',
+        university: '🏛️ الجامعي', lectures: '🎤 المحاضرات', books: '📚 الكتب',
+        arabic: '🌙 العربية', dict: '📖 المنجد', recorded_live: '📺 البث المباشر'
+      }[it.targetSection] || it.targetSection;
+
+      html += '<div class="admin-content-row">' +
+        '<div class="info">' +
+          '<b>' + it.title + '</b>' +
+          '<span class="tag">' + sectionLabel + '</span>' +
+          '<span class="tag" style="background:#065f46;">📁 ' + it.subFolder + '</span>' +
+          (it.description ? '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">' + it.description + '</div>' : '') +
+          (it.date ? '<div style="font-size:11px;color:#64748b;margin-top:2px;">🕒 ' + new Date(it.date).toLocaleString('ar-TN') + '</div>' : '') +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          (it.fileUrl ? '<button onclick="window.open(\'' + it.fileUrl + '\',\'_blank\')" style="background:#3b82f6;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;">🔗 فتح</button>' : '') +
+          '<button class="admin-del-btn" onclick="ZAID.deleteContentItem(\'' + it.id + '\')">🗑️ حذف</button>' +
+        '</div>' +
+      '</div>';
+    });
+    listEl.innerHTML = html;
+  }).catch(function (e) {
+    listEl.innerHTML = '<p style="color:#f87171;text-align:center;">❌ خطأ في التحميل: ' + e.message + '</p>';
+  });
+};
+
+ZAID.deleteContentItem = function (docId) {
+  if (!docId) return;
+  if (!confirm('🗑️ هل تريد حذف هذا الملف نهائياً من القسم المرفوع فيه؟')) return;
+  db.collection("platform_content").doc(docId).delete().then(function () {
+    ZAID.toast('✅ تم حذف الملف بنجاح', 'success');
+    ZAID.loadManageContent();
+  }).catch(function (e) {
+    alert('❌ فشل الحذف: ' + e.message);
+  });
+};
+
+ZAID.deleteAllPlatformContent = function () {
+  if (!confirm('⚠️ سيتم مسح كل المحتوى المرفوع في جميع الأقسام (الابتدائي، الإعدادي، الثانوي، الجامعي، المحاضرات، الكتب، العربية، المنجد، تسجيلات البث). هل أنت متأكد؟')) return;
+  if (!confirm('تأكيد أخير: لا يمكن التراجع عن هذه العملية. متابعة؟')) return;
+
+  db.collection("platform_content").get().then(function (qs) {
+    var targets = [];
+    qs.forEach(function (doc) {
+      var d = doc.data() || {};
+      if (ZAID.allowedContentSections.indexOf(d.targetSection) !== -1) {
+        targets.push(doc.ref);
+      }
+    });
+    if (!targets.length) {
+      alert('لا يوجد محتوى مرفوع لمسحه.');
+      return;
+    }
+    var chunks = [];
+    for (var i = 0; i < targets.length; i += 450) chunks.push(targets.slice(i, i + 450));
+    return chunks.reduce(function (p, ch) {
+      return p.then(function () {
+        var batch = db.batch();
+        ch.forEach(function (ref) { batch.delete(ref); });
+        return batch.commit();
+      });
+    }, Promise.resolve()).then(function () {
+      alert('🗑️ تم مسح ' + targets.length + ' ملفاً من جميع الأقسام.');
+      ZAID.loadManageContent();
+      ZAID.toast('🗑️ تم مسح كل المحتوى المرفوع', 'success');
+    });
+  }).catch(function (e) {
+    alert('❌ خطأ أثناء المسح: ' + e.message);
+  });
+};
+
 // ================== رفع المحتوى متعدد البدائل ==================
 ZAID.uploadFileWithFallbacks = function (file) {
   var safeName = file.name.replace(/[^\w.\-]/g, '_');
@@ -1289,8 +1628,14 @@ ZAID.uploadFileWithFallbacks = function (file) {
   }
 
   return trySupabase()
-    .catch(function (e1) { console.log('Supabase failed, trying Firebase Storage:', e1); return tryFirebaseStorage(); })
-    .catch(function (e2) { console.log('Firebase Storage failed, trying Base64:', e2); return tryBase64(); });
+    .catch(function (e1) {
+      console.log('Supabase failed, trying Firebase Storage:', e1);
+      return tryFirebaseStorage();
+    })
+    .catch(function (e2) {
+      console.log('Firebase Storage failed, trying Base64:', e2);
+      return tryBase64();
+    });
 };
 
 ZAID.uploadContent = function () {
@@ -1320,6 +1665,7 @@ ZAID.uploadContent = function () {
       document.getElementById('uploadFile').value = '';
       document.getElementById('uploadUrl').value = '';
       ZAID.toast('✅ تم رفع المحتوى بنجاح', 'success');
+      ZAID.loadManageContent();
     }).catch(function (err) {
       statusEl.innerHTML = '❌ فشل حفظ البيانات: ' + err.message;
       statusEl.style.color = '#dc2626';
@@ -1338,6 +1684,7 @@ ZAID.uploadContent = function () {
     var file = fileInput.files[0];
     statusEl.innerHTML = '⏳ جاري رفع الملف...';
     statusEl.style.color = '#fbbf24';
+
     ZAID.uploadFileWithFallbacks(file).then(function (finalUrl) {
       uploadData.fileUrl = finalUrl;
       uploadData.fileName = file.name;
@@ -1766,15 +2113,10 @@ ZAID.startMemoryGame = function () {
           flippedCards = [];
           lockBoard = false;
           matchedCount += 2;
-          if (matchedCount === cards.length) {
-            setTimeout(function () { ZAID.toast('🎉 مبروك!', 'success'); }, 300);
-          }
+          if (matchedCount === cards.length) setTimeout(function () { ZAID.toast('🎉 مبروك!', 'success'); }, 300);
         } else {
           setTimeout(function () {
-            flippedCards.forEach(function (c) {
-              c.innerText = '?';
-              c.classList.remove('selected');
-            });
+            flippedCards.forEach(function (c) { c.innerText = '?'; c.classList.remove('selected'); });
             flippedCards = [];
             lockBoard = false;
           }, 1000);
@@ -1808,7 +2150,7 @@ ZAID.checkWordGuess = function () {
   }
 };
 
-// ================== الكتب والمحاضرات والمنجد والتربص/الشغل ==================
+// ================== الكتب والمحاضرات ==================
 ZAID.showBooksSection = function () {
   ZAID.showPage('pageLesson');
   document.getElementById('lc').innerHTML = `
@@ -1827,12 +2169,171 @@ ZAID.showLecturesSection = function () {
   ZAID.loadSectionContent('lectures', 'lecturesDynamic');
 };
 
+// ================== المنجد الثلاثي (عربي / فرنسي / إنجليزي) ==================
+ZAID.builtinDictWords = [
+  { ar: "ذكاء اصطناعي", fr: "Intelligence artificielle", en: "Artificial intelligence", meaning: "فرع من علوم الحاسوب يهدف لإنشاء أنظمة قادرة على المحاكاة الذكية." },
+  { ar: "حاسوب", fr: "Ordinateur", en: "Computer", meaning: "جهاز إلكتروني لمعالجة البيانات وتخزينها." },
+  { ar: "برمجة", fr: "Programmation", en: "Programming", meaning: "كتابة التعليمات والأكواد لتشغيل الحاسوب." },
+  { ar: "شبكة", fr: "Réseau", en: "Network", meaning: "ربط عدة أجهزة للتواصل وتبادل المعلومات." },
+  { ar: "قاعدة بيانات", fr: "Base de données", en: "Database", meaning: "مجموعة منظمة من البيانات المخزنة إلكترونياً." },
+  { ar: "خوارزمية", fr: "Algorithme", en: "Algorithm", meaning: "سلسلة خطوات منطقية لحل مشكلة معينة." },
+  { ar: "أمن معلوماتي", fr: "Cybersécurité", en: "Cybersecurity", meaning: "حماية الأنظمة والشبكات من الهجمات الرقمية." },
+  { ar: "تشفير", fr: "Chiffrement", en: "Encryption", meaning: "تحويل البيانات إلى صيغة غير مفهومة لحمايتها." },
+  { ar: "روبوت", fr: "Robot", en: "Robot", meaning: "آلة قابلة للبرمجة لتنفيذ مهام محددة." },
+  { ar: "تعلم آلي", fr: "Apprentissage automatique", en: "Machine learning", meaning: "قدرة الأنظمة على التعلم من البيانات دون برمجة صريحة." },
+  { ar: "معالجة اللغة الطبيعية", fr: "Traitement du langage naturel", en: "Natural language processing", meaning: "مجال يهتم بفهم وإنتاج اللغة البشرية بواسطة الحاسوب." },
+  { ar: "سحابة إلكترونية", fr: "Cloud computing", en: "Cloud computing", meaning: "تقديم خدمات الحوسبة والتخزين عبر الإنترنت." },
+  { ar: "بيانات ضخمة", fr: "Big Data", en: "Big Data", meaning: "مجموعات بيانات ضخمة ومعقدة تتطلب أدوات خاصة لتحليلها." },
+  { ar: "إنترنت الأشياء", fr: "Internet des objets", en: "Internet of Things", meaning: "ربط الأجهزة اليومية بالإنترنت لتبادل البيانات." },
+  { ar: "واجهة المستخدم", fr: "Interface utilisateur", en: "User Interface", meaning: "الجزء المرئي الذي يتفاعل معه المستخدم مع البرنامج." },
+  { ar: "مترجم", fr: "Compilateur", en: "Compiler", meaning: "برنامج يحول الكود المصدري إلى لغة الآلة." },
+  { ar: "متغير", fr: "Variable", en: "Variable", meaning: "مكان في الذاكرة لتخزين قيمة قابلة للتغيير." },
+  { ar: "دالة", fr: "Fonction", en: "Function", meaning: "كتلة برمجية تؤدي مهمة محددة ويمكن استدعاؤها." },
+  { ar: "حلقة تكرارية", fr: "Boucle", en: "Loop", meaning: "بنية برمجية لتكرار تنفيذ أوامر عدة مرات." },
+  { ar: "شرط", fr: "Condition", en: "Condition", meaning: "تعبير منطقي يحدد مسار تنفيذ البرنامج." },
+  { ar: "مجلد", fr: "Dossier", en: "Folder", meaning: "مكان لتجميع الملفات في نظام التشغيل." },
+  { ar: "ملف", fr: "Fichier", en: "File", meaning: "وحدة تخزين للبيانات في الحاسوب." },
+  { ar: "طابعة", fr: "Imprimante", en: "Printer", meaning: "جهاز لإخراج البيانات على الورق." },
+  { ar: "شاشة", fr: "Écran", en: "Screen", meaning: "جهاز إخراج مرئي يعرض الصور والنصوص." },
+  { ar: "لوحة مفاتيح", fr: "Clavier", en: "Keyboard", meaning: "جهاز إدخال يحتوي على أزرار للحروف والأرقام." },
+  { ar: "فأرة", fr: "Souris", en: "Mouse", meaning: "جهاز تأشير للتحكم في المؤشر على الشاشة." },
+  { ar: "معالج", fr: "Processeur", en: "Processor", meaning: "الوحدة المركزية لتنفيذ التعليمات في الحاسوب." },
+  { ar: "ذاكرة", fr: "Mémoire", en: "Memory", meaning: "مكان تخزين البيانات والتعليمات في الحاسوب." },
+  { ar: "نظام تشغيل", fr: "Système d'exploitation", en: "Operating system", meaning: "برنامج يدير موارد الحاسوب ويوفر واجهة للمستخدم." },
+  { ar: "تطبيق", fr: "Application", en: "Application", meaning: "برنامج يؤدي وظيفة محددة للمستخدم." },
+  { ar: "موقع إلكتروني", fr: "Site web", en: "Website", meaning: "مجموعة من الصفحات الإلكترونية المرتبطة ببعضها." },
+  { ar: "متصفح", fr: "Navigateur", en: "Browser", meaning: "برنامج لتصفح صفحات الويب." },
+  { ar: "خادم", fr: "Serveur", en: "Server", meaning: "حاسوب يقدم خدمات أو موارد للعملاء على الشبكة." },
+  { ar: "عميل", fr: "Client", en: "Client", meaning: "جهاز أو برنامج يطلب خدمة من الخادم." },
+  { ar: "بريد إلكتروني", fr: "E-mail", en: "Email", meaning: "خدمة إرسال واستقبال الرسائل عبر الإنترنت." },
+  { ar: "كلمة مرور", fr: "Mot de passe", en: "Password", meaning: "سلسلة سرية لحماية الحساب من الاختراق." },
+  { ar: "حساب مستخدم", fr: "Compte utilisateur", en: "User account", meaning: "ملف تعريف يسمح للمستخدم بالوصول إلى النظام." },
+  { ar: "صلاحية", fr: "Permission", en: "Permission", meaning: "إذن يسمح للمستخدم بتنفيذ إجراء معين." },
+  { ar: "نسخة احتياطية", fr: "Sauvegarde", en: "Backup", meaning: "نسخة من البيانات لحمايتها من الضياع." },
+  { ar: "تحديث", fr: "Mise à jour", en: "Update", meaning: "إصدار جديد يحسن البرنامج أو يصلح أخطاءه." },
+  { ar: "برمجية خبيثة", fr: "Logiciel malveillant", en: "Malware", meaning: "برنامج يهدف إلى إلحاق الضرر بالأنظمة." },
+  { ar: "جدار ناري", fr: "Pare-feu", en: "Firewall", meaning: "نظام لحماية الشبكة من الوصول غير المصرح به." },
+  { ar: "فيروس", fr: "Virus", en: "Virus", meaning: "برنامج خبيث ينتشر بين الملفات والأجهزة." },
+  { ar: "تصيد احتيالي", fr: "Hameçonnage", en: "Phishing", meaning: "محاولة خداع المستخدم للحصول على بياناته السرية." },
+  { ar: "بصمة رقمية", fr: "Empreinte numérique", en: "Digital footprint", meaning: "آثار نشاط المستخدم على الإنترنت." },
+  { ar: "واقع افتراضي", fr: "Réalité virtuelle", en: "Virtual reality", meaning: "بيئة محاكاة ثلاثية الأبعاد يتفاعل معها المستخدم." },
+  { ar: "واقع معزز", fr: "Réalité augmentée", en: "Augmented reality", meaning: "إضافة عناصر رقمية إلى العالم الحقيقي." },
+  { ar: "طائرة بدون طيار", fr: "Drone", en: "Drone", meaning: "مركبة جوية يتم التحكم بها عن بعد." },
+  { ar: "طاقة متجددة", fr: "Énergie renouvelable", en: "Renewable energy", meaning: "طاقة مصدرها متجدد كالشمس والرياح." },
+  { ar: "تنمية مستدامة", fr: "Développement durable", en: "Sustainable development", meaning: "تنمية تلبي احتياجات الحاضر دون الإضرار بالمستقبل." },
+  { ar: "بحث علمي", fr: "Recherche scientifique", en: "Scientific research", meaning: "عمل منظم لإنتاج معرفة جديدة." },
+  { ar: "منهجية", fr: "Méthodologie", en: "Methodology", meaning: "مجموعة من القواعد والطرق لإنجاز بحث أو عمل." }
+];
+
 ZAID.openDict = function () {
   ZAID.showPage('pageLesson');
-  document.getElementById('lc').innerHTML = `<button class="back" onclick="ZAID.goHome()">🔙 العودة</button><div class="htitle">📖 المنجد الرباعي</div><p style="text-align:center;padding:20px;">قيد الإعداد.</p>`;
+  document.getElementById('lc').innerHTML = `
+    <button class="back" onclick="ZAID.goHome()">🔙 العودة</button>
+    <div class="htitle">📖 المنجد الثلاثي (عربي / فرنسي / إنجليزي)</div>
+    <div class="dict-box">
+      <p style="color:#cbd5e1;text-align:center;margin-bottom:10px;font-size:14px;">🔍 ابحث بالعربية أو الفرنسية أو الإنجليزية...</p>
+      <input type="text" id="dictSearchInput" class="inp" placeholder="اكتب كلمة للبحث..." oninput="ZAID.filterDictWords()" style="text-align:center;font-size:16px;">
+      <div style="text-align:center;margin-top:8px;">
+        <button class="dict-btn" style="background:#22c55e;" onclick="ZAID.filterDictWords()">🔍 بحث</button>
+        <button class="dict-btn" style="background:#3b82f6;" onclick="document.getElementById('dictSearchInput').value='';ZAID.filterDictWords();">↺ مسح البحث</button>
+      </div>
+    </div>
+    <div id="dictWordsContainer" class="dict-box" style="max-height:520px;overflow-y:auto;"></div>`;
+  ZAID.filterDictWords();
 };
-ZAID.showDict = ZAID.openDict;
 
+ZAID.filterDictWords = function () {
+  var query = (document.getElementById('dictSearchInput')?.value || '').trim().toLowerCase();
+  var container = document.getElementById('dictWordsContainer');
+  if (!container) return;
+  container.innerHTML = '<p style="color:#cbd5e1;text-align:center;">⏳ جاري تحميل القاموس...</p>';
+
+  var allWords = ZAID.builtinDictWords.slice();
+
+  function render(wordsList) {
+    var filtered = wordsList.filter(function (w) {
+      if (!query) return true;
+      return (w.ar || '').toLowerCase().includes(query) ||
+             (w.fr || '').toLowerCase().includes(query) ||
+             (w.en || '').toLowerCase().includes(query) ||
+             (w.meaning || '').toLowerCase().includes(query);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<p style="color:#cbd5e1;text-align:center;">❌ لا توجد نتائج مطابقة لبحثك.</p>';
+      return;
+    }
+
+    var html = '';
+    filtered.forEach(function (w) {
+      html += '<div class="dict-word-card">' +
+        '<div class="dict-word">📌 ' + w.ar + '</div>' +
+        '<div class="dict-translation">' +
+          '<span>🇫🇷 الفرنسية: <b style="color:#93c5fd;">' + (w.fr || '—') + '</b></span>' +
+          '<span>🇬🇧 الإنجليزية: <b style="color:#86efac;">' + (w.en || '—') + '</b></span>' +
+        '</div>' +
+        (w.meaning ? '<div class="dict-meaning">💡 ' + w.meaning + '</div>' : '') +
+        '<div style="margin-top:6px;">' +
+          '<button class="dict-btn" style="background:#dc2626;" onclick="ZAID.speak(\'' + (w.ar || '').replace(/'/g, "\\'") + '\',\'ar\')">🔊 عربي</button>' +
+          '<button class="dict-btn" style="background:#3b82f6;" onclick="ZAID.speak(\'' + (w.fr || '').replace(/'/g, "\\'") + '\',\'fr\')">🔊 Français</button>' +
+          '<button class="dict-btn" style="background:#22c55e;" onclick="ZAID.speak(\'' + (w.en || '').replace(/'/g, "\\'") + '\',\'en\')">🔊 English</button>' +
+        '</div>' +
+      '</div>';
+    });
+
+    if (ZAID.admin) {
+      html = '<div style="background:#0f172a;border:2px dashed #22c55e;border-radius:12px;padding:12px;margin-bottom:15px;">' +
+        '<h4 style="color:#22c55e;text-align:center;margin-bottom:8px;">➕ إضافة كلمة جديدة للمنجد (للمشرف)</h4>' +
+        '<input class="inp" id="newDictAr" placeholder="الكلمة بالعربية *" style="background:#1e293b;color:#fff;">' +
+        '<input class="inp" id="newDictFr" placeholder="الترجمة بالفرنسية *" style="background:#1e293b;color:#fff;">' +
+        '<input class="inp" id="newDictEn" placeholder="الترجمة بالإنجليزية *" style="background:#1e293b;color:#fff;">' +
+        '<input class="inp" id="newDictMeaning" placeholder="المعنى / الشرح" style="background:#1e293b;color:#fff;">' +
+        '<button class="dict-btn" style="background:#22c55e;width:100%;padding:10px;font-size:14px;" onclick="ZAID.addDictWordToDB()">💾 حفظ الكلمة في المنجد</button>' +
+      '</div>' + html;
+    }
+
+    container.innerHTML = html;
+  }
+
+  if (window.db) {
+    db.collection('platform_content').where('targetSection', '==', 'dict').get().then(function (qs) {
+      qs.forEach(function (doc) {
+        var d = doc.data();
+        allWords.push({
+          ar: d.title || '',
+          fr: d.description || '',
+          en: d.fileName || '',
+          meaning: d.subFolder || ''
+        });
+      });
+      render(allWords);
+    }).catch(function () { render(allWords); });
+  } else {
+    render(allWords);
+  }
+};
+
+ZAID.addDictWordToDB = function () {
+  var ar = (document.getElementById('newDictAr').value || '').trim();
+  var fr = (document.getElementById('newDictFr').value || '').trim();
+  var en = (document.getElementById('newDictEn').value || '').trim();
+  var mean = (document.getElementById('newDictMeaning').value || '').trim();
+  if (!ar || (!fr && !en)) { alert('⚠️ أدخل الكلمة بالعربية مع ترجمة فرنسية أو إنجليزية على الأقل'); return; }
+  if (!window.db) return;
+  db.collection('platform_content').add({
+    targetSection: 'dict',
+    subFolder: mean || 'مصطلحات عامة',
+    title: ar,
+    description: fr || '—',
+    fileName: en || '—',
+    date: new Date().toISOString()
+  }).then(function () {
+    ZAID.toast('✅ تمت إضافة الكلمة للمنجد', 'success');
+    ZAID.filterDictWords();
+  }).catch(function (e) { alert('خطأ: ' + e.message); });
+};
+
+// ================== التربص والشغل ==================
 ZAID.openSrv = function (srvType) {
   ZAID.showPage('pageLesson');
   var title = srvType === 'internship' ? '📄 طلب تربص' : (srvType === 'job' ? '💼 طلب شغل (للطلاب)' : '🏢 نشر عرض شغل (للمؤسسات)');
@@ -1874,7 +2375,7 @@ ZAID.submitSrv = function (srvType) {
   }
 };
 
-// ================== اللغة العربية للناطقين بغيرها: اختبارات تحديد المستوى (Test de niveau) ==================
+// ================== اللغة العربية للناطقين بغيرها: اختبارات تحديد المستوى ==================
 ZAID.arabicLevelsOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 ZAID.arabicTestBank = {
